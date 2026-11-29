@@ -81,7 +81,7 @@ h1 .ver{font-size:11px;color:var(--dim2);letter-spacing:0;margin-left:6px;border
 .guide-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--row-line);color:var(--text);font-size:13px}
 .guide-head button{padding:4px 12px;border-radius:7px;border:1px solid var(--row-line);background:transparent;color:var(--muted);cursor:pointer}
 .guide-panel iframe{flex:1;width:100%;border:0;background:#0b0f17}
-.guide-head-btn{margin-left:12px;height:30px;padding:0 12px;font-size:12.5px;border-radius:8px;vertical-align:middle}
+.guide-head-btn{margin-left:12px;vertical-align:middle}
 /* ---------- 查询区：四行分组，每行要素同一行 ---------- */
 .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:12px;padding:8px 14px 10px}
 .prow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--dash)}

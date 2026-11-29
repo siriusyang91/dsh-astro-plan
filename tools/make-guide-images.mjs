@@ -116,11 +116,12 @@ const SCENARIOS = [
   },
   {
     file: '06-note-scores',
-    eventType: 'deepsky',
-    query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
-    actions: 'toggle(0)',
-    crop: ['#noteHost .noteleft'],
-    note: '推荐度明细',
+    eventType: 'milkyway',
+    query: { dateStart: nearDate(1), dateEnd: nearDate(2), siteLimit: 8 },
+    actions: "toggle(0); setTimeout(function(){ var sec=document.querySelector('#noteHost .sec.wide'); if(!sec) return; document.body.innerHTML=''; document.body.style.margin='0'; document.body.style.background='#0b0f17'; var wrap=document.createElement('div'); wrap.className='note'; wrap.style.cssText='padding:16px;width:980px'; wrap.appendChild(sec); document.body.appendChild(wrap); }, 800)",
+    crop: ['.note .sec.wide'],
+    viewportHeight: 1600,
+    note: '推荐度明细（五项都有分数）',
   },
   {
     file: '10-sim-fullscreen',
@@ -293,6 +294,7 @@ for (const scenario of selected) {
   }
   const decoded = match[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&gt;', '>').replaceAll('&lt;', '<')
   const rects = JSON.parse(decoded)
+  if (process.env.GUIDE_DEBUG) console.error('RECTS', scenario.file, JSON.stringify(rects))
   const rect = cropRect(rects, scenario.crop, scenario.padRight ?? 0)
   if (!rect) {
     console.error(`✗ ${scenario.file}: 裁切目标不存在`)

@@ -100,4 +100,4 @@
   </block>
 </view>
 
-<view class="manual-fab" bindtap="openManual" aria-label="使用手册">?</view>
+<view class="manual-fab" bindtap="openManual" aria-label="使用手册"><text class="manual-fab-q">?</text><text class="manual-fab-label">使用手册</text></view>

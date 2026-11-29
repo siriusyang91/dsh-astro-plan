@@ -94,7 +94,7 @@ const SECTIONS = [
     "icon": "🌠",
     "title": "8. 画面模拟",
     "paras": [
-      "画面模拟在便签内直接显示，横屏观看效果更好。",
+      "画面模拟在便签内直接显示，全屏观看效果更好。",
       "它用 3D 天球还原当晚天空：真实银河、星座连线与名称、按真实大小和相位绘制的日月、地形数据生成的天际线、行星、流星雨辐射点、彗星彗尾，以及日食时被月球遮挡的太阳和月食时的红月。"
     ],
     "points": [
@@ -131,8 +131,11 @@ const SECTIONS = [
   }
 ]
 
+const app = getApp()
+const ver = (app && app.globalData && app.globalData.miniVersion) || ''
+
 Page({
-  data: { sections: SECTIONS },
+  data: { sections: SECTIONS, title: '星野计划 · 使用手册' + (ver ? ' v' + ver : '') },
   onShareAppMessage() {
     return { title: '星野计划使用手册', path: '/pages/manual/index' }
   },

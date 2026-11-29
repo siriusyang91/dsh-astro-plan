@@ -18,9 +18,19 @@
     <view class="picked">{{selectedText}}</view>
     <view class="hint" wx:if="{{hint}}">{{hint}}</view>
 
-    <view class="search-row">
-      <input class="search-input" value="{{searchText}}" placeholder="搜索任意地点（如 西湖、冷湖）" bindinput="onSearchInput" bindconfirm="onSearchPlace" confirm-type="search" />
-      <button class="btn btn-ghost search-go" bindtap="onSearchPlace">搜索</button>
+    <button class="btn search-place-btn" bindtap="toggleSearch">🔍 搜索任意地点</button>
+
+    <view wx:if="{{searchOpen}}" class="search-panel">
+      <view class="search-row">
+        <input class="search-input" value="{{searchText}}" placeholder="输入地名，如 西湖、冷湖" bindinput="onSearchInput" bindconfirm="doSearch" confirm-type="search" />
+        <button class="btn search-go" bindtap="doSearch">搜索</button>
+      </view>
+      <view wx:if="{{searching}}" class="search-tip">搜索中…</view>
+      <view wx:elif="{{searchDone && !searchResults.length}}" class="search-tip">没有找到该地点，试试更通用的名称</view>
+      <view wx:for="{{searchResults}}" wx:key="index" class="search-item" bindtap="onPickResult" data-idx="{{index}}">
+        <text class="search-name">{{item.name}}</text>
+        <text class="search-sub">{{item.sub}}</text>
+      </view>
     </view>
 
     <view class="coord-row">
@@ -34,16 +44,10 @@
       </view>
     </view>
 
-    <view class="preset-row">
-      <picker mode="selector" range="{{presets}}" range-key="label" value="{{presetIndex}}" bindchange="onPresetChange">
-        <view class="preset-btn">{{presetLabel}}</view>
-      </picker>
-    </view>
-
     <view class="coord-btns">
       <button class="btn btn-ghost" style="flex:1" bindtap="onCancel">取消</button>
       <button class="btn" style="flex:1.4" bindtap="onConfirm">确定</button>
     </view>
-    <view class="hint" wx:if="{{loading}}">正在加载 173 个预设站点…</view>
+    <view class="hint" wx:if="{{loading}}">正在加载站点…</view>
   </view>
 </view>

@@ -288,7 +288,7 @@ test('3D 天球：渲染模块可加载，云端 sim 接口可用', async () => 
 
 test('小程序：合规与交互修复都在位', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
-  assert.deepEqual(app.requiredPrivateInfos, ['getLocation', 'chooseLocation'], '需要声明定位与地点搜索用途')
+  assert.deepEqual(app.requiredPrivateInfos, ['getLocation'], '只保留定位用途；地点搜索走云函数')
 
   const results = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.js'), 'utf8')
   assert.ok(results.includes('pagination.totalPages'), '翻页要读 totalPages')
@@ -383,7 +383,7 @@ test('结果页：翻页优先用本地缓存', () => {
 
 test('app.json：定位权限声明齐全', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
-  assert.deepEqual(app.requiredPrivateInfos, ['getLocation', 'chooseLocation'])
+  assert.deepEqual(app.requiredPrivateInfos, ['getLocation'])
   assert.ok(app.permission && app.permission['scope.userLocation'] && app.permission['scope.userLocation'].desc)
   assert.ok(app.permission['scope.userLocation'].desc.length <= 30, 'desc 不能超过 30 字')
 })
@@ -466,15 +466,15 @@ test('两级筛选：分组变化时类型列重建', () => {
 test('地图页：小标点、单选、连线与预设地点按钮', () => {
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.js'), 'utf8')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.wxml'), 'utf8')
-  assert.ok(js.includes('width: active ? 12 : 6'), '预设点标点应小（6/12px）')
+  assert.ok(js.includes('width: active ? 12 : 6'), '站点标点应小（6/12px）')
   assert.ok(js.includes('width: 14'), '自定义点红标也应缩小（14px）')
   assert.ok(js.includes('bindmarkertap') || wxml.includes('bindmarkertap'), '需要 marker 点击事件')
   assert.ok(js.includes('buildMarkers(site.id)'), '选中时只保留一个高亮')
   assert.ok(js.includes('polyline') && wxml.includes('polyline="{{polyline}}"'), '需要有连线')
   assert.ok(js.includes('pickedMarker'), '需要有选中点标记')
-  assert.ok(js.includes('选择预设地点'), '左下按钮应为选择预设地点')
+  assert.ok(!js.includes('选择预设地点'), '不再有预设地点选择器')
   assert.ok(!js.includes('useNearestCity'), '不应再有北京按钮')
-  assert.ok(wxml.includes('bindchange="onPresetChange"'), '预设地点选择器')
+  assert.ok(wxml.includes('搜索任意地点'), '应有地点搜索按钮')
 })
 
 test('画面模拟：去掉缩放/俯仰按钮与双击说明，保留横屏与实时拖动', () => {
@@ -522,13 +522,13 @@ test('查询页：日期标签、页眉副标题同行、行间距放宽', () =>
   assert.equal(app.window.navigationBarTitleText, '星野计划', '导航栏标题不应再带 byline')
 })
 
-test('地图页：预设点单选、按钮文案与半球经纬度', () => {
+test('地图页：去掉预设选择、保留站点点选与搜索按钮', () => {
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.js'), 'utf8')
-  assert.ok(js.includes('const index = Number(e.detail.value)'), '预设选择不应再 -1')
-  assert.ok(!/Number\(e\.detail\.value\) - 1/u.test(js), '不应残留 -1 偏移')
-  assert.ok(js.includes('presetIndex: index,'), 'presetIndex 不应 +1')
-  assert.ok(js.includes("presetLabel: site.name"), '选中预设点只显示站点名')
-  assert.ok(js.includes("'自定义地点'"), '自选点显示「自定义地点」')
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.wxml'), 'utf8')
+  assert.ok(!js.includes('preset'), '不应再有预设选择逻辑')
+  assert.ok(!wxml.includes('preset-row') && !wxml.includes('onPresetChange'), '不应再有预设选择器')
+  assert.ok(wxml.includes('搜索任意地点'), '应有搜索地点按钮')
+  assert.ok(js.includes('api.geocode'), '地点搜索走云函数')
   assert.ok(js.includes('hemiText') && js.includes("'N' : 'S'") && js.includes("'E' : 'W'"), '经纬度要带 N/S/E/W')
 })
 
@@ -770,7 +770,7 @@ test('小程序：轮播合并新闻、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.21'"), '包版本 1.1.21')
+  assert.ok(app.includes("miniVersion: '1.1.22'"), '包版本 1.1.22')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -803,7 +803,7 @@ test('小程序：推荐度明细去重且含总分', () => {
 test('小程序：使用手册页与入口', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
   assert.ok(app.pages.includes('pages/manual/index'), '应注册手册页')
-  assert.ok(app.requiredPrivateInfos.includes('chooseLocation'), '地点搜索需要 chooseLocation 权限声明')
+  assert.ok(!app.requiredPrivateInfos.includes('chooseLocation'), '地点搜索不依赖 chooseLocation，无需新接口权限')
   const search = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.wxml'), 'utf8')
   assert.ok(search.includes('manual-fab') && search.includes('openManual'), '首页右下角应有帮助图标')
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
@@ -818,8 +818,8 @@ test('小程序：使用手册页与入口', () => {
 test('小程序：地图页支持搜索任意地点', () => {
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.wxml'), 'utf8')
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.js'), 'utf8')
-  assert.ok(wxml.includes('onSearchPlace') && wxml.includes('搜索任意地点'), '地图页搜索入口')
-  assert.ok(js.includes('wx.chooseLocation'), '应调用微信地点搜索')
+  assert.ok(wxml.includes('toggleSearch') && wxml.includes('搜索任意地点'), '地图页搜索按钮')
+  assert.ok(js.includes('api.geocode'), '应走云函数地理编码')
   assert.ok(js.includes('extra.name ? extra.name'), '搜索结果应显示地点名')
   assert.ok(js.includes('scale: 12'), '选中后应放大定位')
 })

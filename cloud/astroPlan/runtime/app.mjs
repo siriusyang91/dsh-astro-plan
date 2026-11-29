@@ -3,7 +3,9 @@
  */
 import https from 'node:https'
 import { search, meta, timeline } from './planner.js'
+import { SITES, PROVINCES, CITIES } from './catalog.js'
 import { bortleAt } from './pollution.js'
+import { searchPlaces } from './geocode.js'
 import { setWeatherBudget } from './weather.js'
 
 // 云函数默认超时只有 3 秒：天气这种可选数据最多给 2.5 秒，天文计算照常全量
@@ -150,6 +152,15 @@ export async function handle(event = {}) {
     simCache.set(cacheKey, picked.sim)
     while (simCache.size > 30) simCache.delete(simCache.keys().next().value)
     return toJson({ ok: true, cached: false, sim: picked.sim })
+  }
+  if (action === 'geocode') {
+    const q = String(event.q || '').trim()
+    if (!q) return { ok: false, error: 'bad_request', message: '需要 q 参数' }
+    const results = await searchPlaces(q, {
+      sites: SITES, provinces: PROVINCES, cities: CITIES,
+      localOnly: event.localOnly === true,
+    })
+    return toJson({ ok: true, query: q, results })
   }
   if (action === 'bortle') {
     const lat = Number(event.lat)

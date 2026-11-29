@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const md = readFileSync(join(ROOT, 'docs', 'user-guide.md'), 'utf8')
+const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 function inline(s) {
@@ -44,7 +45,7 @@ while (i < lines.length) {
     closeList()
     const level = h[1].length
     const text = inline(h[2])
-    if (level === 1) out.push('<h1>' + text + '</h1>')
+    if (level === 1) out.push('<h1>' + text + ' <small class="ver">v' + pkg.version + '</small></h1>')
     else if (level === 2) {
       const id = 's' + (toc.length + 1)
       toc.push({ id, text: h[2] })
@@ -89,7 +90,7 @@ const html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
   + 'nav{position:sticky;top:20px;align-self:flex-start;width:230px;flex:0 0 230px;font-size:14px;line-height:1.7}'
   + 'nav b{display:block;color:#ffd479;margin-bottom:8px}nav a{display:block;color:#8fa0b8;text-decoration:none;padding:3px 0}nav a:hover{color:#ffd479}'
   + 'main{flex:1;min-width:0}h1{font-size:30px;margin:0 0 18px}h2{font-size:23px;margin:34px 0 12px;color:#ffd479;border-bottom:1px solid rgba(120,150,200,.2);padding-bottom:6px}'
-  + 'h3{font-size:18px;margin:22px 0 8px}p{margin:10px 0}ul,ol{padding-left:24px}li{margin:5px 0}'
+  + 'h1 small{font-size:15px;color:#8fa0b8;font-weight:400;margin-left:8px}h3{font-size:18px;margin:22px 0 8px}p{margin:10px 0}ul,ol{padding-left:24px}li{margin:5px 0}'
   + 'code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-size:14px}'
   + 'pre{background:#111827;padding:14px;border-radius:10px;overflow:auto}pre code{background:none;padding:0}'
   + 'figure{margin:16px 0}figure img{max-width:100%;border-radius:10px;border:1px solid rgba(120,150,200,.25);display:block}figcaption{font-size:13px;color:#8fa0b8;margin-top:6px}'

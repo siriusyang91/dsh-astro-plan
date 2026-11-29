@@ -1,6 +1,6 @@
 <scroll-view class="manual" scroll-y>
   <view class="hero">
-    <view class="hero-title">星野计划 · 使用手册</view>
+    <view class="hero-title">{{title}}</view>
     <view class="hero-sub">按真实使用流程编写：从打开到拿到一张可执行的拍摄计划</view>
   </view>
 

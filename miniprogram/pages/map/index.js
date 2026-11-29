@@ -18,9 +18,11 @@ Page({
     markers: [],
     polyline: [],
     pickedMarker: [],
-    presets: [],
-    presetIndex: 0,
-    presetLabel: '选择预设地点',
+    searchOpen: false,
+    searchText: '',
+    searchResults: [],
+    searching: false,
+    searchDone: false,
     selectedText: '未选择位置',
     latText: '',
     lonText: '',
@@ -39,12 +41,7 @@ Page({
     const cached = getApp().globalData.meta
     const ready = (meta) => {
       this.siteList = meta.sites || []
-      const presets = this.siteList.map((s, index) => ({
-        index,
-        label: `${s.name}（B${s.bortle}）`,
-      }))
       this.setData({
-        presets,
         markerBase: this.buildMarkers(''),
         markers: this.buildMarkers(''),
         loading: false,
@@ -91,8 +88,6 @@ Page({
     this.setData({
       markers: this.buildMarkers(site.id),
       selectedSiteId: site.id,
-      presetIndex: index,
-      presetLabel: site.name,
     })
     this.setPoint(site.lat, site.lon, { siteId: site.id, name: site.name })
     return site
@@ -107,38 +102,41 @@ Page({
     }
   },
 
-  onPresetChange(e) {
-    const index = Number(e.detail.value)
-    if (!Number.isInteger(index) || index < 0 || index >= this.data.presets.length) return
-    const site = this.selectSite(index)
-    if (site) this.setData({ latitude: site.lat, longitude: site.lon, scale: 8 })
-  },
 
   /** 点击地图空白：作为自定义点（清除预设选中态） */
+  toggleSearch() {
+    this.setData({ searchOpen: !this.data.searchOpen, searchResults: [], searchDone: false })
+  },
+
   onSearchInput(e) {
     this.setData({ searchText: e.detail.value })
   },
 
-  /** 搜索任意地点：用微信原生地点搜索，选中后回填并定位 */
-  onSearchPlace() {
-    if (typeof wx.chooseLocation !== 'function') {
-      wx.showToast({ title: '当前微信版本不支持地点搜索', icon: 'none' })
-      return
-    }
-    wx.chooseLocation({
-      success: (res) => {
-        const lat = Number(res.latitude)
-        const lon = Number(res.longitude)
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
-        const name = (res.name || res.address || '').trim()
-        this.setData({ markers: this.buildMarkers(''), selectedSiteId: '', presetIndex: 0, latitude: lat, longitude: lon, scale: 12 })
-        this.setPoint(lat, lon, { name })
-      },
-      fail: (err) => {
-        const msg = String((err && err.errMsg) || '')
-        if (!/cancel/iu.test(msg)) wx.showToast({ title: '地点搜索不可用', icon: 'none' })
-      },
-    })
+  /** 搜索任意地点：走云函数地理编码（无需新的微信接口权限） */
+  doSearch() {
+    const q = String(this.data.searchText || '').trim()
+    if (!q) return
+    this.setData({ searching: true, searchDone: false, searchResults: [] })
+    api.geocode(q)
+      .then((res) => {
+        const results = (res.results || []).filter((r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lon)))
+        this.setData({ searching: false, searchDone: true, searchResults: results.slice(0, 12) })
+      })
+      .catch((error) => {
+        this.setData({ searching: false, searchDone: true, searchResults: [] })
+        wx.showToast({ title: error.message || '搜索失败', icon: 'none' })
+      })
+  },
+
+  onPickResult(e) {
+    const idx = Number(e.currentTarget.dataset.idx)
+    const r = this.data.searchResults[idx]
+    if (!r) return
+    const lat = Number(r.lat)
+    const lon = Number(r.lon)
+    const name = (r.name || '').trim()
+    this.setData({ markers: this.buildMarkers(''), selectedSiteId: '', latitude: lat, longitude: lon, scale: 12, searchOpen: false })
+    this.setPoint(lat, lon, { name })
   },
 
   onMapTap(e) {
@@ -146,7 +144,7 @@ Page({
     const lat = detail.latitude
     const lon = detail.longitude
     if (typeof lat !== 'number' || typeof lon !== 'number') return
-    this.setData({ markers: this.buildMarkers(''), selectedSiteId: '', presetIndex: 0 })
+    this.setData({ markers: this.buildMarkers(''), selectedSiteId: '' })
     this.setPoint(lat, lon, {})
   },
 
@@ -171,7 +169,6 @@ Page({
       picked: { lat, lon, ...extra },
       latText: hemiText(lat, 'lat'),
       lonText: hemiText(lon, 'lon'),
-      presetLabel: extra.siteId ? name : '自定义地点',
       selectedText: label,
       hint: origin
         ? `已连线：出发地 → 所选点${nearest ? `（最近预设站 ${nearest.name}，约 ${Math.round(best)} km）` : ''}`
@@ -251,7 +248,7 @@ Page({
     if (lat === null) { this.setData({ hint: '纬度格式不对：39.9042 或 39°54′15″N' }); return }
     if (lon === null) { this.setData({ hint: '经度格式不对：116.4074 或 116°24′27″E' }); return }
     this.setData({ latitude: lat, longitude: lon })
-    this.setData({ markers: this.buildMarkers(''), selectedSiteId: '', presetLabel: '选择预设地点', presetIndex: 0 })
+    this.setData({ markers: this.buildMarkers(''), selectedSiteId: '' })
     this.setPoint(lat, lon, {})
   },
 

@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.21'
+    var PLUGIN_VERSION = '0.4.22'
 
     var React = require('react')
     var h = React.createElement
@@ -132,7 +132,7 @@ window.__ModuleLoader__.load({
       '.ap-hero{display:flex;align-items:baseline;gap:8px;padding:2px 2px 0}',
       '.ap-ver{font-size:11px;color:#8fa3c0;border:1px solid #2b3a55;border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}',
       '.ap-title{margin:0;font-size:16px;letter-spacing:.5px}',
-      '.ap-guide{margin-left:auto;color:#8fa3c0;font-size:12px;text-decoration:none;border:1px solid #2a3850;border-radius:8px;padding:4px 10px}',
+      '.ap-guide{margin-left:auto;color:#8fa3c0;font-size:12px;border:1px solid #2a3850;border-radius:8px;padding:4px 10px;background:transparent;cursor:pointer}',
       '.ap-guide:hover{color:#dfe7f5;border-color:#3f6fb5}',
       '.ap-by{font-size:11px;opacity:.55}',
       '.ap-tablewrap{overflow-x:auto;border:1px solid var(--ap-line);border-radius:11px}',
@@ -2641,7 +2641,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ap-hero' },
           h('h2', { className: 'ap-title' }, '星野计划', h('span', { className: 'ap-ver' }, 'v' + PLUGIN_VERSION)),
           h('span', { className: 'ap-by' }, 'by Sirius YANG'),
-          h('a', { className: 'ap-guide', href: '/astro-plan/guide', target: '_blank', rel: 'noopener' }, '使用手册')),
+          h('button', { className: 'ap-guide', type: 'button', onClick: function () { try { window.open('/astro-plan/guide', '_blank', 'noopener') } catch (e) {} } }, '使用手册')),
         h('div', { className: 'ap-panel' },
           prow('拍摄日期', [
             field('开始日期', h('input', { key: 'd1', type: 'date', style: { width: '128px' }, value: form.d1, onChange: function (e) { patch({ d1: e.target.value }) } })),

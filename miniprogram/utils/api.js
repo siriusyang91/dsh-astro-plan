@@ -45,6 +45,7 @@ module.exports = {
     })
   },
   night: (payload) => call('night', payload),
+  geocode: (q) => call('geocode', { q }, { timeout: 30000 }),
   bortle: (lat, lon) => call('bortle', { lat, lon }),
   sim: (payload) => call('sim', payload, { timeout: 60000 }),
 }

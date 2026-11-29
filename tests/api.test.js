@@ -153,7 +153,7 @@ test('表格上方只保留两行小字（页头 1 行 + 统计/提示/备注 1 
 
   // 页头：标题 + by Sirius YANG + 一行站点/出发地提示
   assert.match(out.body, /<title>星野计划 · by Sirius YANG · v\d+\.\d+\.\d+<\/title>/)
-  assert.match(out.body, /<h1>星野计划 <small>by Sirius YANG<\/small> <span class="ver">v\d+\.\d+\.\d+<\/span><\/h1>/)
+  assert.match(out.body, /<h1>星野计划 <small>by Sirius YANG<\/small>.*?<span class="ver">v\d+\.\d+\.\d+<\/span><\/h1>/)
   const subs = [...out.body.matchAll(/class="sub"/g)].length
   assert.equal(subs, 1, '页头只应有一行小字')
 })

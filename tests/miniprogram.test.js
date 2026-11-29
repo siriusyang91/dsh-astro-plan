@@ -770,7 +770,7 @@ test('小程序：轮播合并新闻、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.23'"), '包版本 1.1.23')
+  assert.ok(app.includes("miniVersion: '1.1.24'"), '包版本 1.1.24')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -824,4 +824,11 @@ test('小程序：地图页支持搜索任意地点', () => {
   assert.ok(js.includes('wx.chooseLocation'), '应直接打开微信地图搜索')
   assert.ok(js.includes('extra.name ? extra.name'), '搜索结果应显示地点名')
   assert.ok(js.includes('scale: 12'), '选中后应放大定位')
+})
+
+test('小程序手册：文案调整', () => {
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.js'), 'utf8')
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.wxml'), 'utf8')
+  assert.ok(!js.includes('周末出门'), '不再保留周末出行建议')
+  assert.ok(wxml.includes('网页版手册内容更完整，可在 DeepSeek Harness 里安装 dsh-astro-dsh 插件后打开。'), '底部文案')
 })

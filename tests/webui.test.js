@@ -156,7 +156,7 @@ test('页面脚本可执行：结果表、分页跳转、提示位置都正确',
   assert.match(stats.textContent, /候选 \d+ 条/, '应渲染候选统计')
   assert.match(stats.textContent, /点击行展开详情/, '第 2 行小字应包含点击提示')
   assert.match(page(), /<title>星野计划/, '页面标题应为星野计划')
-  assert.match(page(), /<h1>星野计划 <small>by Sirius YANG<\/small> <span class="ver">v\d+\.\d+\.\d+<\/span><\/h1>/, '标题应含 byline 与版本号')
+  assert.match(page(), /<h1>星野计划 <small>by Sirius YANG<\/small>.*?<span class="ver">v\d+\.\d+\.\d+<\/span><\/h1>/, '标题应含 byline 与版本号')
   delete globalThis.__bootPromise
 })
 
@@ -538,5 +538,5 @@ test('使用手册：页内浮层，不依赖新窗口', async () => {
   assert.ok(html.includes('id="guideHtml"'), '手册内容应内嵌')
   assert.ok(html.includes('id="guideModal"'), '应有页内手册浮层')
   assert.ok(html.includes('openGuide()') && html.includes('closeGuide()'), '打开/关闭函数')
-  assert.ok(html.includes('class="ghost" onclick="openGuide()"'), '按钮应与地图选点同样式')
+  assert.ok(html.includes('guide-head-btn') && html.includes('class="ghost guide-head-btn"'), '按钮应与地图选点同样式并位于页头')
 })

@@ -15,5 +15,5 @@
     </view>
   </view>
 
-  <view class="foot">网页版手册内容更完整，可在 DeepSeek Harness 里安装 dsh-astro-dsh 插件后打开。</view>
+  <view class="foot">© Sirius YANG</view>
 </scroll-view>

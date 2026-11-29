@@ -121,6 +121,17 @@ export function installApi(ctx) {
         sendJson(res, 200, { ok: true, query: q, results })
         return
       }
+      const guideImg = /^\/astro-plan\/guide\/img\/([A-Za-z0-9._-]+\.(?:png|jpg|jpeg|webp))$/.exec(path)
+      if (req.method === 'GET' && guideImg) {
+        try {
+          const buf = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'images', guideImg[1]))
+          res.writeHead(200, { 'content-type': guideImg[1].endsWith('.png') ? 'image/png' : 'image/jpeg', 'cache-control': 'public, max-age=86400' })
+          res.end(buf)
+        } catch {
+          sendJson(res, 404, { ok: false, error: 'not_found' })
+        }
+        return
+      }
       const tileMatch = /^\/astro-plan\/api\/tile\/(street|topo)\/(\d+)\/(\d+)\/(\d+)$/.exec(path)
       if (req.method === 'GET' && tileMatch) {
         const [, style, z, x, y] = tileMatch

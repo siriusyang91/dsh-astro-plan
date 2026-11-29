@@ -156,7 +156,7 @@ test('页面脚本可执行：结果表、分页跳转、提示位置都正确',
   assert.match(stats.textContent, /候选 \d+ 条/, '应渲染候选统计')
   assert.match(stats.textContent, /点击行展开详情/, '第 2 行小字应包含点击提示')
   assert.match(page(), /<title>星野计划/, '页面标题应为星野计划')
-  assert.match(page(), /<h1>星野计划 <small>by Sirius YANG<\/small>.*?<span class="ver">v\d+\.\d+\.\d+<\/span><\/h1>/, '标题应含 byline 与版本号')
+  assert.match(page(), /<h1>星野计划 <small>© Sirius YANG<\/small> <span class="ver">v\d+\.\d+\.\d+<\/span>.*?<\/h1>/, '标题应含版权与版本号')
   delete globalThis.__bootPromise
 })
 

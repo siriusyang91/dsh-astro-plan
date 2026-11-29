@@ -151,9 +151,9 @@ test('表格上方只保留两行小字（页头 1 行 + 统计/提示/备注 1 
   assert.ok(script.includes('结果按推荐度排序，点击行展开详情'), '统计行应包含点击提示')
   assert.ok(script.includes("d.notes.join(' ｜ ')"), '备注应拼进同一行')
 
-  // 页头：标题 + by Sirius YANG + 一行站点/出发地提示
-  assert.match(out.body, /<title>星野计划 · by Sirius YANG · v\d+\.\d+\.\d+<\/title>/)
-  assert.match(out.body, /<h1>星野计划 <small>by Sirius YANG<\/small>.*?<span class="ver">v\d+\.\d+\.\d+<\/span><\/h1>/)
+  // 页头：标题 + © Sirius YANG + 一行站点/出发地提示
+  assert.match(out.body, /<title>星野计划 · © Sirius YANG · v\d+\.\d+\.\d+<\/title>/)
+  assert.match(out.body, /<h1>星野计划 <small>© Sirius YANG<\/small> <span class="ver">v\d+\.\d+\.\d+<\/span>.*?<\/h1>/)
   const subs = [...out.body.matchAll(/class="sub"/g)].length
   assert.equal(subs, 1, '页头只应有一行小字')
 })
@@ -473,4 +473,17 @@ test('云函数：geocode 动作可用（本地地点，离线）', async () => 
   assert.equal(out.ok, true)
   assert.ok(Array.isArray(out.results) && out.results.length > 0, '应返回本地站点结果')
   assert.ok(out.results.some((r) => Number.isFinite(Number(r.lat))), '结果应带坐标')
+})
+
+test('网页手册：图片路由与页脚版权', async () => {
+  const ctx = fakeCtx()
+  installApi(ctx)
+  const img = await invoke(ctx.captured.route, '/astro-plan/guide/img/01-overview.png')
+  assert.equal(img.status, 200)
+  assert.match(img.headers['content-type'] || '', /image\/png/)
+  const { readFileSync } = await import('node:fs')
+  const html = readFileSync(new URL('../lib/data/guide.html', import.meta.url), 'utf8')
+  assert.ok(html.includes('/astro-plan/guide/img/01-overview.png'), '图片应为绝对路径')
+  assert.ok(!/src="images\//.test(html), '不应残留相对图片路径')
+  assert.ok(html.includes('<footer>© Sirius YANG</footer>'), '页脚版权')
 })

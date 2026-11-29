@@ -229,7 +229,7 @@ test('标题：导航栏不带 byline', () => {
   assert.equal(app.window.navigationBarTitleText, '星野计划')
   for (const page of ['pages/search/index.json', 'pages/results/index.json', 'pages/map/index.json', 'pages/splash/index.json', 'pages/note/index.json']) {
     const conf = JSON.parse(readFileSync(join(ROOT, 'miniprogram', page), 'utf8'))
-    assert.ok(!/by Sirius YANG/u.test(conf.navigationBarTitleText || ''), page + ' 标题不应带 byline')
+    assert.ok(!/© Sirius YANG/u.test(conf.navigationBarTitleText || ''), page + ' 标题不应带 byline')
   }
 })
 
@@ -770,7 +770,7 @@ test('小程序：轮播合并新闻、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.24'"), '包版本 1.1.24')
+  assert.ok(app.includes("miniVersion: '1.1.25'"), '包版本 1.1.25')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -830,5 +830,6 @@ test('小程序手册：文案调整', () => {
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.js'), 'utf8')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.wxml'), 'utf8')
   assert.ok(!js.includes('周末出门'), '不再保留周末出行建议')
-  assert.ok(wxml.includes('网页版手册内容更完整，可在 DeepSeek Harness 里安装 dsh-astro-dsh 插件后打开。'), '底部文案')
+  assert.ok(js.includes('在 Deepseek Harness 安装 dsh-astro-dsh 插件，可获得网页版星野计划功能。'), '常见问题应含网页版入口说明')
+  assert.ok(wxml.includes('© Sirius YANG'), '页脚版权')
 })

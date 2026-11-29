@@ -95,11 +95,12 @@ const html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
   + 'pre{background:#111827;padding:14px;border-radius:10px;overflow:auto}pre code{background:none;padding:0}'
   + 'figure{margin:16px 0}figure img{max-width:100%;border-radius:10px;border:1px solid rgba(120,150,200,.25);display:block}figcaption{font-size:13px;color:#8fa0b8;margin-top:6px}'
   + 'table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}th,td{border:1px solid rgba(120,150,200,.22);padding:7px 10px;text-align:left}th{background:rgba(255,255,255,.05)}'
-  + 'a{color:#7fb3ff}@media(max-width:860px){nav{display:none}.layout{padding:18px 14px 60px}}'
+  + 'footer{text-align:center;color:#8fa0b8;font-size:13px;padding:24px 0 8px}a{color:#7fb3ff}@media(max-width:860px){nav{display:none}.layout{padding:18px 14px 60px}}'
   + '</style></head><body><div class="layout"><nav><b>目录</b>'
   + toc.map((x) => '<a href="#' + x.id + '">' + esc(x.text) + '</a>').join('')
   + '</nav><main>' + out.join('\n') + '</main></div></body></html>\n'
 
 mkdirSync(join(ROOT, 'lib', 'data'), { recursive: true })
-writeFileSync(join(ROOT, 'lib', 'data', 'guide.html'), html)
+const finalHtml = html.replace(/src="images\//g, 'src="/astro-plan/guide/img/').replace('</body>', '<footer>© Sirius YANG</footer></body>')
+writeFileSync(join(ROOT, 'lib', 'data', 'guide.html'), finalHtml)
 console.log('guide.html', (html.length / 1024).toFixed(1) + ' KB, sections', toc.length)

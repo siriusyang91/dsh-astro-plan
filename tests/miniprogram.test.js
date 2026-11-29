@@ -777,13 +777,13 @@ test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.29'"), '包版本 1.1.29')
+  assert.ok(app.includes("miniVersion: '1.1.30'"), '包版本 1.1.30')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
-  assert.match(css, /\.loading \{[^}]*position: absolute[^}]*top: 26%/u, '计划中固定在中上')
+  assert.match(css, /\.loading \{[^}]*position: absolute[^}]*top: 29%/u, '计划中固定在中上')
   assert.match(css, /\.feed-block \{[^}]*top: 52%/u, '轮播固定在下半页')
-  assert.ok(css.includes('font-size: 34rpx'), '计划中字号更大')
+  assert.ok(css.includes('font-size: 42rpx'), '计划中字号更大')
 })
 
 test('小程序：目标类型标签、加载页固定位置与天文动态', () => {
@@ -794,7 +794,7 @@ test('小程序：目标类型标签、加载页固定位置与天文动态', ()
   const results = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(results.includes('feed-tag') && results.includes('feed-block'), '轮播类型标签独立显示')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
-  assert.match(css, /\.loading \{[^}]*position: absolute[^}]*top: 26%/u, '计划中固定在中上')
+  assert.match(css, /\.loading \{[^}]*position: absolute[^}]*top: 29%/u, '计划中固定在中上')
   assert.match(css, /\.feed-block \{[^}]*top: 52%/u, '轮播固定在下半页')
 })
 
@@ -864,4 +864,14 @@ test('小程序手册：打开小节的小字与数据规模', () => {
   assert.ok(js.includes('如果你是第一次使用这个小程序，不用把所有条件都改一遍'), '首次使用句子')
   assert.ok(js.includes('305 个站点、282 个目标'), '数据规模说明')
   assert.ok(wxml.includes('item.small') && css.includes('.small {'), '小字渲染')
+})
+
+test('小程序：加载页显示查询参数并放大状态字', () => {
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
+  const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.js'), 'utf8')
+  assert.ok(wxml.includes('loading-params'), '参数块')
+  assert.ok(js.includes('fillParams'), '参数计算')
+  assert.match(css, /\.loading-params \{[^}]*font-size: 22rpx/u, '参数小字')
+  assert.match(css, /\.loading \{[^}]*font-size: 42rpx/u, '状态字更大')
 })

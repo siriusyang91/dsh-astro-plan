@@ -1,5 +1,10 @@
 <view class="wrap">
   <view wx:if="{{loading}}" class="loading-wrap">
+    <view class="loading-params">
+      <view>{{paramDate}}</view>
+      <view>{{paramSite}}</view>
+      <view>{{paramType}}</view>
+    </view>
     <view class="loading">计划中… 已用 {{elapsed}} 秒</view>
     <view wx:if="{{feedItem.text}}" class="feed-block">
       <view class="feed-tag {{feedItem.kind}}">{{feedTag}}</view>

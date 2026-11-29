@@ -84,8 +84,8 @@ test('更新总览：分类齐全且包含最新版本', () => {
   const file = join(ROOT, 'docs', 'updates.md')
   assert.ok(existsSync(file), '缺 docs/updates.md')
   const md = readFileSync(file, 'utf8')
-  assert.ok(md.includes('0.4.33'), '应包含最新 0.4.33')
-  for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 结果与详情', '## 4. 画面模拟', '## 5. 交互与小程序', '## 6. 工程与发布', '## 版本时间线']) {
+  assert.ok(md.includes('0.4.34'), '应包含最新 0.4.34')
+  for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 地点搜索', '## 4. 结果与详情', '## 5. 画面模拟', '## 6. 小程序与交互', '## 7. 工程与发布', '## 版本时间线']) {
     assert.ok(md.includes(h), '缺章节 ' + h)
   }
 })
@@ -100,4 +100,14 @@ test('网页手册页：生成 guide.html 且包含流程章节', () => {
 
 test('发布包：guide.html 必须随包发布', () => {
   assert.ok(pkg.files.includes('lib/data/*.html'), 'package.json files 需包含 lib/data/*.html')
+})
+
+test('更新总览：版本时间线完整且无重复', () => {
+  const md = readFileSync(join(ROOT, 'docs', 'updates.md'), 'utf8')
+  for (const v of ['0.1.1', '0.4.19', '0.4.20', '0.4.30', '0.4.33', '0.4.34']) {
+    assert.ok(md.includes(v), '缺少版本 ' + v)
+  }
+  const rows = [...md.matchAll(/^\| (\d+\.\d+\.\d+) \|/gmu)].map((m) => m[1])
+  assert.equal(new Set(rows).size, rows.length, '版本时间线有重复版本号')
+  assert.ok(rows.length >= 50, '版本行数不足：' + rows.length)
 })

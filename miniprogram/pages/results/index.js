@@ -24,6 +24,9 @@ Page({
     pages: 1,
     poolText: '',
     elapsed: 0,
+    paramDate: '',
+    paramSite: '',
+    paramType: '',
   },
 
   startFeed() {
@@ -45,6 +48,30 @@ Page({
     }, 200)
   },
 
+  /** 把本次查询条件压成三行小字（加载页展示） */
+  fillParams() {
+    const query = (getApp().globalData || {}).query || {}
+    const meta = (getApp().globalData || {}).meta
+    const d1 = query.dateStart || ''
+    const d2 = query.dateEnd || ''
+    const date = d1 && d2 && d1 !== d2 ? d1 + ' ~ ' + d2 : (d1 || d2 || '—')
+    let site = query.siteName || ''
+    if (!site && query.location) {
+      const hit = ((meta && meta.sites) || []).find((s) => s.id === query.location)
+      site = hit ? hit.name : query.location
+    }
+    if (!site && query.siteLat != null && query.siteLon != null) {
+      site = '自定义点 ' + Number(query.siteLat).toFixed(3) + ', ' + Number(query.siteLon).toFixed(3)
+    }
+    if (!site && query.province) site = query.province
+    if (!site && query.region) site = query.region
+    if (!site) site = '全部地点'
+    const types = (meta && meta.eventTypes) || []
+    const t = types.find((x) => x.id === query.eventType)
+    const type = t ? t.label : (query.eventType === 'any' ? '不限' : (query.eventType || '不限'))
+    this.setData({ paramDate: date, paramSite: site, paramType: type })
+  },
+
   onLoad() {
     this.startFeed()
     const query = getApp().globalData.query
@@ -53,11 +80,12 @@ Page({
       return
     }
     this.query = { ...query }
+    this.fillParams()
     // 翻页缓存：命中后不再调云函数（云端也有整份结果缓存）
     this.pageCache = new Map()
     const app = getApp()
     if (!app.globalData.meta) {
-      api.meta().then((meta) => { app.globalData.meta = meta; this.startFeed() }).catch(() => {})
+      api.meta().then((meta) => { app.globalData.meta = meta; this.fillParams(); this.startFeed() }).catch(() => {})
     }
     this.load(1)
   },

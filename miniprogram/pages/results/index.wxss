@@ -29,13 +29,24 @@
   position: relative;
   height: calc(100vh - 240rpx);
 }
+.loading-params {
+  position: absolute;
+  top: 17%;
+  left: 0;
+  right: 0;
+  padding: 0 40rpx;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.8;
+  color: var(--muted, #8fa3c0);
+}
 .loading {
   position: absolute;
-  top: 26%;
+  top: 29%;
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 34rpx;
+  font-size: 42rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
   color: var(--text);

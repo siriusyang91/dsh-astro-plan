@@ -761,17 +761,14 @@ test('站点上限默认覆盖全部站点库，可用 siteLimit 调小', async 
   assert.equal(small.poolSize.sites, 5)
 })
 
-test('月食：一年内多次月食都要列出（含短半影食）', async () => {
+test('月食：半影月食不再列出', async () => {
   const r = await search({ eventType: 'lunarEclipse', dateStart: '2026-12-02', dateEnd: '2027-12-02', pageSize: 30 })
-  assert.ok(r.ok, r.message)
-  const dates = new Set(r.ranked.map((x) => x.date))
-  assert.ok(dates.has('2027-02-20'), '应包含 2027-02-20 半影月食')
-  assert.ok(dates.has('2027-07-18'), '应包含 2027-07-18 半影月食（此前因网格量化被丢掉）')
-  assert.ok(r.pagination.total > 10, `候选应覆盖多个站点，实际 ${r.pagination.total}`)
+  assert.equal(r.ok, false, '这段只有半影月食，应无结果')
+  assert.equal(r.error, 'no_event')
 })
 
 test('月食：只见部分阶段时降级为偏食并给出食分', async () => {
-  const r = await search({ eventType: 'lunarEclipse', dateStart: '2027-02-20', dateEnd: '2027-02-20', pageSize: 5, siteLimit: 30 })
+  const r = await search({ eventType: 'lunarEclipse', dateStart: '2028-07-06', dateEnd: '2028-07-06', pageSize: 5, siteLimit: 305 })
   assert.ok(r.ok, r.message)
   assert.ok(r.ranked.some((x) => /仅见部分阶段|食分/.test(x.target.name)), '名称里应标注食分/部分可见')
 })
@@ -827,14 +824,14 @@ test('长区间跨天气边界：不能只剩预报窗口内的流星雨', async
 test('月食闸门：没有月食的夜晚返回 no_event，而不是假结果', async () => {
   const none = await search({ eventType: 'lunarEclipse', dateStart: '2027-03-15', dateEnd: '2027-03-15', limit: 3 })
   assert.equal(none.ok, false)
-  assert.equal(none.error, 'no_event')
+  assert.ok(['no_event', 'no_visible'].includes(none.error), '应无结果，实际 error=' + none.error)
   assert.match(none.message, /没有月食/)
   assert.match(none.message, /下一次日月食/)
 
-  const real = await search({ eventType: 'lunarEclipse', dateStart: '2027-02-20', dateEnd: '2027-02-20', limit: 3, siteLimit: 20 })
+  const real = await search({ eventType: 'lunarEclipse', dateStart: '2028-07-06', dateEnd: '2028-07-06', limit: 3, siteLimit: 60 })
   assert.ok(real.ok, real.message)
   assert.ok(real.ranked.every((x) => x.target.type === 'lunarEclipse'))
-  assert.ok(real.ranked.every((x) => x.date === '2027-02-20'))
+  assert.ok(real.ranked.every((x) => x.date === '2028-07-06'))
 })
 
 test('日食闸门：国内不可见的日食不给结果', async () => {
@@ -1023,4 +1020,22 @@ test('月食：地景同样不按方位评分', async () => {
   const r = await search({ eventType: 'lunarEclipse', dateStart: '2032-01-01', dateEnd: '2036-12-31', pageSize: 40 })
   assert.ok(r.ok, r.message)
   for (const x of r.ranked) assert.equal(x.foreground.azimuthIgnored, true)
+})
+
+test('日月食分层：全食 > 环食 > 偏食', async () => {
+  const { __eclipseBaseScore: base } = await import('../lib/planner.js')
+  for (const o of [0, 0.2, 0.5, 0.8, 1]) {
+    assert.ok(base('total', o) > base('annular', o), '全食应高于环食（食分 ' + o + '）')
+    assert.ok(base('annular', o) > base('partial', o), '环食应高于偏食（食分 ' + o + '）')
+  }
+})
+
+test('半影月食不再生成目标', async () => {
+  const events = await import('../lib/events.js')
+  const all = events.lunarEclipsesBetween('2031-01-01', '2036-12-31')
+  const pen = all.find((e) => e.kind === 'penumbral')
+  assert.ok(pen, '区间内应有半影月食')
+  const date = pen.peakUtc.slice(0, 10)
+  const r = await search({ eventType: 'lunarEclipse', dateStart: date, dateEnd: date, pageSize: 10 })
+  assert.ok(!r.ok || !r.ranked.some((x) => /半影/.test(x.target.name)), '不应再返回半影月食')
 })

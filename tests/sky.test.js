@@ -1469,3 +1469,11 @@ test('日食：月亮遮住太阳，食分越大天空越暗且不低于夜空',
   const src = readFileSync('lib/skyview.js', 'utf8')
   assert.ok(src.includes("if (isSolarEclipse)") && src.includes("ctx.fillStyle = '#05070c'"), '全食时应有暗月盘盖住太阳')
 })
+
+test('日食遮挡：太阳单独绘制、月球暗盘覆盖', async () => {
+  const skyview = await import('../lib/skyview.js')
+  const src = skyview.RENDER_SRC
+  assert.ok(src.includes('if (isSolarEclipse && f.sunAA)'), '日食时显式绘制太阳')
+  assert.ok(src.includes("if (isSolarEclipse) continue;"), 'bodies 里跳过太阳，避免重复')
+  assert.ok(src.includes("ctx.fillStyle = '#05070c'"), '有月球不透明暗盘')
+})

@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.18'
+    var PLUGIN_VERSION = '0.4.19'
 
     var React = require('react')
     var h = React.createElement
@@ -1649,6 +1649,22 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // 日食：太阳单独用 f.sunAA 画（保证月球暗盘一定叠在太阳上），bodies 里的太阳跳过
+      if (isSolarEclipse && f.sunAA) {
+        var qsun = screen(skyVec(f.sunAA[0], f.sunAA[1]));
+        if (qsun) {
+          var sunRx = Math.max(2 * S, 0.26 * pxDeg);
+          var sunHalo = ctx.createRadialGradient(qsun.x, qsun.y, sunRx * 0.7, qsun.x, qsun.y, sunRx * 4.5);
+          sunHalo.addColorStop(0, 'rgba(255,248,220,.95)');
+          sunHalo.addColorStop(0.35, 'rgba(255,226,150,.55)');
+          sunHalo.addColorStop(1, 'rgba(255,210,120,0)');
+          ctx.fillStyle = sunHalo;
+          ctx.beginPath(); ctx.arc(qsun.x, qsun.y, sunRx * 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff7d8';
+          ctx.beginPath(); ctx.arc(qsun.x, qsun.y, sunRx, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
       // 行星与日月
       var names = sim.bodyNames || [];
       // 目标天体由目标标记自己画（白圈 + 名字），这里不再重复画一遍，否则木星/月球会出现两个标签
@@ -1667,6 +1683,7 @@ window.__ModuleLoader__.load({
           ctx.fillText(text, qb2.x + Math.max(6 * S, (sizeDeg * 0.5 * pxDeg) + 5 * S), qb2.y - Math.max(4 * S, sizeDeg * 0.5 * pxDeg) - 2 * S);
         }
         if (name === '太阳') {
+          if (isSolarEclipse) continue;
           var sr = Math.max(1.4 * S, (sizeDeg || 0.53) * 0.5 * pxDeg);
           var halo = ctx.createRadialGradient(qb2.x, qb2.y, sr * 0.6, qb2.x, qb2.y, sr * 5);
           halo.addColorStop(0, 'rgba(255,236,170,.75)');
@@ -2714,7 +2731,7 @@ window.__ModuleLoader__.load({
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') return
         ctx.slots.inject('conversation.view', function () {
           return ctx.slots.register(
-            { name: 'conversation.view', id: 'astro-plan', order: 85, label: function () { return '星野计划 v' + PLUGIN_VERSION } },
+            { name: 'conversation.view', id: 'astro-plan', order: 85, label: '星野计划' },
             function (props) { return h(ApBoundary, null, h(View, props)) },
           )
         })

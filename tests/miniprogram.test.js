@@ -717,12 +717,14 @@ test('选点：索引按 siteOptions 计算，两个滑块等长', () => {
 
 test('小程序：加载页轮播、目前所在地默认、光圈文案', () => {
   const tips = readFileSync(join(ROOT, 'miniprogram', 'utils', 'tips.js'), 'utf8')
-  const count = (tips.match(/title: '/g) || []).length
-  assert.ok(count >= 12, '知识库至少 12 条')
-  for (const line of tips.split('\n')) {
-    const m = /text: '(.+)',/u.exec(line)
-    if (m) assert.ok(m[1].length >= 30, '每条知识 ≥30 字：' + m[1].slice(0, 10))
-  }
+  const mod = { exports: {} }
+  new Function('module', 'exports', tips)(mod, mod.exports)
+  const tipsMod = mod.exports
+  assert.ok(tipsMod.KNOWLEDGE.length >= 12, '知识库至少 12 条')
+  for (const k of tipsMod.KNOWLEDGE) assert.ok(k.text.length >= 30, '每条知识 ≥30 字：' + k.title)
+  assert.ok(tipsMod.MINI_TIPS.length >= 12, '使用提示至少 12 条')
+  for (const t of tipsMod.MINI_TIPS) assert.ok(Array.from(t).length >= 20, '使用提示 ≥20 字：' + t.slice(0, 12))
+  assert.ok(tips.includes("tag: '使用提示'"), '使用提示标签')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('class="loading">计划中') && wxml.includes('feed'), '加载页含单行状态与轮播')
   assert.ok(wxml.includes('fade-in'), '过渡类由数据驱动')
@@ -759,18 +761,18 @@ test('加载页与焦距显示：随机轮播、单 mm、HUD 黄色标签', () =
   assert.ok(css.includes('.fs-key { color: #ffd479'), '标签为黄色')
 })
 
-test('小程序：轮播合并新闻、HUD 两列左对齐', () => {
+test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
   const tips = readFileSync(join(ROOT, 'miniprogram', 'utils', 'tips.js'), 'utf8')
-  assert.ok(tips.includes("kind: 'news'") && tips.includes("tag: '天文动态'"), '新闻进入轮播且标签独立')
+  assert.ok(!tips.includes("kind: 'news'") && tips.includes("tag: '使用提示'"), '使用提示进入轮播且标签独立')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
-  assert.ok(css.includes('.feed-bar.news'), '新闻类型条颜色')
+  assert.ok(css.includes('.feed-bar.tip'), '提示类型条颜色')
   const hudCss = readFileSync(join(ROOT, 'miniprogram', 'components', 'sky-canvas', 'index.wxss'), 'utf8')
   assert.ok(hudCss.includes('width: 150rpx') && hudCss.includes('text-align: left'), 'HUD 标签列固定宽度并左对齐')
 })
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.25'"), '包版本 1.1.25')
+  assert.ok(app.includes("miniVersion: '1.1.26'"), '包版本 1.1.26')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -783,7 +785,7 @@ test('小程序：目标类型标签、加载页固定位置与天文动态', ()
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('<text class="flabel">目标类型</text>'), '首页标签应为目标类型')
   const tips = readFileSync(join(ROOT, 'miniprogram', 'utils', 'tips.js'), 'utf8')
-  assert.ok(tips.includes("tag: '天文动态'") && !tips.includes('航天新闻'), '新闻标签改为天文动态')
+  assert.ok(tips.includes("tag: '使用提示'") && !tips.includes('天文动态'), '标签改为使用提示')
   const results = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(results.includes('feed-tag') && results.includes('feed-block'), '轮播类型标签独立显示')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')

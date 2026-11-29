@@ -564,3 +564,9 @@ test('网页：自定义地点写入目标地点下拉', () => {
   assert.ok(src.includes('customSiteText()'), '名称 + 经纬度')
   assert.ok(src.includes("id === '__custom__'"), '选择自定义项时保留点位')
 })
+
+test('网页 Tab：自定义地点写入目标地点下拉', () => {
+  const src = readFileSync(join(ROOT, 'lib', 'client.js'), 'utf8')
+  assert.ok(src.includes("value: '__custom__', label: customLabel"), '自定义选项')
+  assert.ok(src.includes("sel('目标地点', customPoint ? '__custom__' : form.site"), '选中自定义项')
+})

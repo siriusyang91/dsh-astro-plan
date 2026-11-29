@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.32'
+    var PLUGIN_VERSION = '0.4.33'
 
     var React = require('react')
     var h = React.createElement
@@ -2640,6 +2640,10 @@ window.__ModuleLoader__.load({
       var regionOpts = [{ value: '', label: '全部地区' }].concat(meta.regions.map(function (r) { return { value: r, label: r } }))
       var provinceOpts = [{ value: '', label: '全部省份' }].concat(provinces.map(function (p) { return { value: p.name, label: p.name } }))
       var siteOpts = [{ value: '', label: '全部地点' }, { value: '__here__', label: '目前所在地' }].concat(sites.map(function (s) { return { value: s.id, label: s.name + '（波特尔 ' + s.bortle + '）' } }))
+      var customLabel = customPoint
+        ? ((customPoint.name || '自定义点') + '（' + Number(customPoint.lat).toFixed(3) + ', ' + Number(customPoint.lon).toFixed(3) + '）')
+        : ''
+      if (customPoint) siteOpts = siteOpts.concat([{ value: '__custom__', label: customLabel }])
       var originOpts = [{ value: HERE, label: '目前所在地' }]
         .concat(meta.cities.map(function (c) { return { value: c.name, label: c.name } }))
         .concat([{ value: '', label: '不计算距离' }])
@@ -2660,7 +2664,7 @@ window.__ModuleLoader__.load({
           prow('目的地及出发地', [
             sel('目标地区', form.region, regionOpts, function (v) { patch({ region: v, province: '', site: '' }); setCustomPoint(null) }, '96px'),
             sel('目标省份', form.province, provinceOpts, function (v) { var p = (meta && meta.provinces || []).filter(function (x) { return x.name === v })[0]; patch({ province: v, region: p ? p.region : form.region, site: '' }); setCustomPoint(null) }, '96px'),
-            sel('目标地点', form.site, siteOpts, function (v) { if (v === '__here__') { setCustomPoint(null); patch({ site: '__here__', region: '', province: '' }); return } var s = (meta && meta.sites || []).filter(function (x) { return x.id === v })[0]; patch(s ? { site: v, province: s.province, region: s.region } : { site: '', province: '', region: '' }); setCustomPoint(null) }, '152px'),
+            sel('目标地点', customPoint ? '__custom__' : form.site, siteOpts, function (v) { if (v === '__custom__') return; if (v === '__here__') { setCustomPoint(null); patch({ site: '__here__', region: '', province: '' }); return } var s = (meta && meta.sites || []).filter(function (x) { return x.id === v })[0]; patch(s ? { site: v, province: s.province, region: s.region } : { site: '', province: '', region: '' }); setCustomPoint(null) }, '152px'),
         h('button', {
           className: 'ap-btn', type: 'button',
           onClick: function () { setMapOpen(true) },

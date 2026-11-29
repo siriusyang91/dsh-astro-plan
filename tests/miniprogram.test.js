@@ -777,7 +777,7 @@ test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.27'"), '包版本 1.1.27')
+  assert.ok(app.includes("miniVersion: '1.1.28'"), '包版本 1.1.28')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -839,4 +839,11 @@ test('小程序手册：文案调整', () => {
   assert.ok(!js.includes('周末出门'), '不再保留周末出行建议')
   assert.ok(js.includes('在 Deepseek Harness 安装 dsh-astro-dsh 插件，可获得网页版星野计划功能。'), '常见问题应含网页版入口说明')
   assert.ok(wxml.includes('© Sirius YANG'), '页脚版权')
+})
+
+test('小程序：日期卡提示与地名带入', () => {
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.wxml'), 'utf8')
+  assert.ok(!wxml.includes('跨度上限 5 年'), '日期卡不再显示跨度提示')
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
+  assert.ok(js.includes('opts.siteName = this.data.custom.name'), '自定义点应带地名')
 })

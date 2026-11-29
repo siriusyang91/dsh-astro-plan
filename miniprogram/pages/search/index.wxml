@@ -32,7 +32,6 @@
           </picker>
         </view>
       </view>
-      <view class="hint tiny">跨度上限 5 年</view>
     </view>
 
     <!-- 2. 目的地及出发地 -->

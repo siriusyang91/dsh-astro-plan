@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.30'
+    var PLUGIN_VERSION = '0.4.31'
 
     var React = require('react')
     var h = React.createElement
@@ -837,6 +837,7 @@ window.__ModuleLoader__.load({
             kind: 'point',
             lat: Math.round(picked.lat * 1000000) / 1000000,
             lon: Math.round(picked.lon * 1000000) / 1000000,
+            name: picked.name || '',
           })
         })
         root.querySelector('.ap-map-close').addEventListener('click', function () {
@@ -2663,7 +2664,7 @@ window.__ModuleLoader__.load({
         h('button', {
           className: 'ap-btn', type: 'button',
           onClick: function () { setMapOpen(true) },
-        }, customPoint ? ('自定义点 ' + customPoint.lat.toFixed(3) + ',' + customPoint.lon.toFixed(3)) : '地图选点'),
+        }, customPoint ? (customPoint.name || ('自定义点 ' + customPoint.lat.toFixed(3) + ',' + customPoint.lon.toFixed(3))) : '地图选点'),
             sel('出发地点', form.origin, originOpts, onOriginChange, '118px'),
           ]),
           prow('拍摄目标', [

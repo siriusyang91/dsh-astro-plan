@@ -650,7 +650,7 @@ function openMap(){
         el('region').value = ''; fillProvinces();
         el('province').value = ''; fillSites();
         el('site').value = '';
-        setMapBtn('自定义点 ' + formatLatLon(result.lat, result.lon, 3));
+        setMapBtn(result.name || ('自定义点 ' + formatLatLon(result.lat, result.lon, 3)));
       }
       closeMap();
     },
@@ -736,7 +736,7 @@ async function run(page){
   }
   if(state.origin){ q.set('originLat', state.origin.lat); q.set('originLon', state.origin.lon); }
   if(herePoint){ q.set('siteLat', herePoint.lat); q.set('siteLon', herePoint.lon); q.set('siteName', '目前所在地'); }
-  if(state.custom){ q.set('siteLat', state.custom.lat); q.set('siteLon', state.custom.lon); if(state.custom.bortle) q.set('siteBortle', state.custom.bortle); if(state.custom.name) q.set('siteName', state.custom.name); }
+  if(state.custom){ q.set('siteLat', state.custom.lat); q.set('siteLon', state.custom.lon); if(state.custom.name) q.set('siteName', state.custom.name); if(state.custom.bortle) q.set('siteBortle', state.custom.bortle); if(state.custom.name) q.set('siteName', state.custom.name); }
   try {
     var r = await fetch('/astro-plan/api/search?' + q.toString());
     var d = await r.json();

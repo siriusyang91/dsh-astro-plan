@@ -359,6 +359,7 @@ Page({
       opts.siteLat = this.data.custom.lat
       opts.siteLon = this.data.custom.lon
       if (this.data.custom.bortle) opts.siteBortle = this.data.custom.bortle
+      if (this.data.custom.name) opts.siteName = this.data.custom.name
     } else {
       if (site && site.id) opts.location = site.id
       const province = this.data.provinces[this.data.provinceIndex].name

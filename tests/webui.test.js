@@ -531,3 +531,12 @@ test('全屏：modal 固定、host 不滚动', async () => {
   assert.ok(html.includes('.ap-note-modal.focus .ap-note-panel{height:min(92vh,1000px)'), '面板固定高度')
   assert.ok(html.includes("modal.classList.toggle('focus', on)"), '切换时给 modal 加 focus')
 })
+
+test('使用手册：页内浮层，不依赖新窗口', async () => {
+  const { page } = await import('../lib/webui.js')
+  const html = page()
+  assert.ok(html.includes('id="guideHtml"'), '手册内容应内嵌')
+  assert.ok(html.includes('id="guideModal"'), '应有页内手册浮层')
+  assert.ok(html.includes('openGuide()') && html.includes('closeGuide()'), '打开/关闭函数')
+  assert.ok(html.includes('class="ghost" onclick="openGuide()"'), '按钮应与地图选点同样式')
+})

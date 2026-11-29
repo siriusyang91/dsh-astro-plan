@@ -18,11 +18,6 @@ Page({
     markers: [],
     polyline: [],
     pickedMarker: [],
-    searchOpen: false,
-    searchText: '',
-    searchResults: [],
-    searching: false,
-    searchDone: false,
     selectedText: '未选择位置',
     latText: '',
     lonText: '',
@@ -104,39 +99,26 @@ Page({
 
 
   /** 点击地图空白：作为自定义点（清除预设选中态） */
-  toggleSearch() {
-    this.setData({ searchOpen: !this.data.searchOpen, searchResults: [], searchDone: false })
-  },
-
-  onSearchInput(e) {
-    this.setData({ searchText: e.detail.value })
-  },
-
-  /** 搜索任意地点：走云函数地理编码（无需新的微信接口权限） */
-  doSearch() {
-    const q = String(this.data.searchText || '').trim()
-    if (!q) return
-    this.setData({ searching: true, searchDone: false, searchResults: [] })
-    api.geocode(q)
-      .then((res) => {
-        const results = (res.results || []).filter((r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lon)))
-        this.setData({ searching: false, searchDone: true, searchResults: results.slice(0, 12) })
-      })
-      .catch((error) => {
-        this.setData({ searching: false, searchDone: true, searchResults: [] })
-        wx.showToast({ title: error.message || '搜索失败', icon: 'none' })
-      })
-  },
-
-  onPickResult(e) {
-    const idx = Number(e.currentTarget.dataset.idx)
-    const r = this.data.searchResults[idx]
-    if (!r) return
-    const lat = Number(r.lat)
-    const lon = Number(r.lon)
-    const name = (r.name || '').trim()
-    this.setData({ markers: this.buildMarkers(''), selectedSiteId: '', latitude: lat, longitude: lon, scale: 12, searchOpen: false })
-    this.setPoint(lat, lon, { name })
+  /** 搜索任意地点：直接进入微信地图搜索 */
+  onSearchPlace() {
+    if (typeof wx.chooseLocation !== 'function') {
+      wx.showToast({ title: '当前微信版本不支持地点搜索', icon: 'none' })
+      return
+    }
+    wx.chooseLocation({
+      success: (res) => {
+        const lat = Number(res.latitude)
+        const lon = Number(res.longitude)
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
+        const name = (res.name || res.address || '').trim()
+        this.setData({ markers: this.buildMarkers(''), selectedSiteId: '', latitude: lat, longitude: lon, scale: 12 })
+        this.setPoint(lat, lon, { name })
+      },
+      fail: (err) => {
+        const msg = String((err && err.errMsg) || '')
+        if (!/cancel/iu.test(msg)) wx.showToast({ title: '地点搜索不可用，请确认已开通接口权限', icon: 'none' })
+      },
+    })
   },
 
   onMapTap(e) {

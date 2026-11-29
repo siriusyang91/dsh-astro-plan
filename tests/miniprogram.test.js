@@ -288,7 +288,7 @@ test('3D 天球：渲染模块可加载，云端 sim 接口可用', async () => 
 
 test('小程序：合规与交互修复都在位', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
-  assert.deepEqual(app.requiredPrivateInfos, ['getLocation'], '只保留定位用途；地点搜索走云函数')
+  assert.deepEqual(app.requiredPrivateInfos, ['getLocation', 'chooseLocation'], '需要声明定位与微信地图搜索用途')
 
   const results = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.js'), 'utf8')
   assert.ok(results.includes('pagination.totalPages'), '翻页要读 totalPages')
@@ -383,7 +383,7 @@ test('结果页：翻页优先用本地缓存', () => {
 
 test('app.json：定位权限声明齐全', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
-  assert.deepEqual(app.requiredPrivateInfos, ['getLocation'])
+  assert.deepEqual(app.requiredPrivateInfos, ['getLocation', 'chooseLocation'])
   assert.ok(app.permission && app.permission['scope.userLocation'] && app.permission['scope.userLocation'].desc)
   assert.ok(app.permission['scope.userLocation'].desc.length <= 30, 'desc 不能超过 30 字')
 })
@@ -528,7 +528,7 @@ test('地图页：去掉预设选择、保留站点点选与搜索按钮', () =>
   assert.ok(!js.includes('preset'), '不应再有预设选择逻辑')
   assert.ok(!wxml.includes('preset-row') && !wxml.includes('onPresetChange'), '不应再有预设选择器')
   assert.ok(wxml.includes('搜索任意地点'), '应有搜索地点按钮')
-  assert.ok(js.includes('api.geocode'), '地点搜索走云函数')
+  assert.ok(js.includes('wx.chooseLocation'), '直接进入微信地图搜索')
   assert.ok(js.includes('hemiText') && js.includes("'N' : 'S'") && js.includes("'E' : 'W'"), '经纬度要带 N/S/E/W')
 })
 
@@ -770,7 +770,7 @@ test('小程序：轮播合并新闻、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.22'"), '包版本 1.1.22')
+  assert.ok(app.includes("miniVersion: '1.1.23'"), '包版本 1.1.23')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -803,23 +803,25 @@ test('小程序：推荐度明细去重且含总分', () => {
 test('小程序：使用手册页与入口', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
   assert.ok(app.pages.includes('pages/manual/index'), '应注册手册页')
-  assert.ok(!app.requiredPrivateInfos.includes('chooseLocation'), '地点搜索不依赖 chooseLocation，无需新接口权限')
+  assert.ok(app.requiredPrivateInfos.includes('chooseLocation'), '微信地图搜索需要 chooseLocation 声明')
   const search = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.wxml'), 'utf8')
   assert.ok(search.includes('manual-fab') && search.includes('openManual'), '首页右下角应有帮助图标')
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
   assert.ok(js.includes("'/pages/manual/index'"), '图标应跳转手册页')
   const manual = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.js'), 'utf8')
-  for (const s of ['选拍摄日期', '选目的地与出发地', '选目标类型', '画面模拟', '地图选点与地点搜索', '常见问题']) {
+  for (const s of ['选拍摄日期', '选目的地与出发地', '选目标类型', '画面模拟', '常见问题']) {
     assert.ok(manual.includes(s), '手册缺步骤：' + s)
   }
   assert.ok(manual.includes('最佳时段前后各扩展 6 个小时'), '时间轴说明')
+  assert.ok(!manual.includes('9. 地图选点与地点搜索'), '地图选点应合并到第二步')
+  assert.ok(manual.includes('直接进入微信地图搜索'), '第二步应说明微信地图搜索')
 })
 
 test('小程序：地图页支持搜索任意地点', () => {
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.wxml'), 'utf8')
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.js'), 'utf8')
-  assert.ok(wxml.includes('toggleSearch') && wxml.includes('搜索任意地点'), '地图页搜索按钮')
-  assert.ok(js.includes('api.geocode'), '应走云函数地理编码')
+  assert.ok(wxml.includes('onSearchPlace') && wxml.includes('搜索任意地点'), '地图页搜索按钮')
+  assert.ok(js.includes('wx.chooseLocation'), '应直接打开微信地图搜索')
   assert.ok(js.includes('extra.name ? extra.name'), '搜索结果应显示地点名')
   assert.ok(js.includes('scale: 12'), '选中后应放大定位')
 })

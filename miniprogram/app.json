@@ -19,7 +19,8 @@
   "lazyCodeLoading": "requiredComponents",
   "cloud": true,
   "requiredPrivateInfos": [
-    "getLocation"
+    "getLocation",
+    "chooseLocation"
   ],
   "permission": {
     "scope.userLocation": {

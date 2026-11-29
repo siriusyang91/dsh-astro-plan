@@ -37,7 +37,7 @@ test('用户手册：配图存在、被引用且 alt 不为空', () => {
     assert.ok(size > 5 * 1024, `${rel} 只有 ${size} 字节，像是渲染失败`)
     assert.ok(size < 900 * 1024, `${rel} 有 ${Math.round(size / 1024)} KB，太大了`)
   }
-  for (const need of ['01-overview', '02-panel-date-place', '07-type-menu', '04-results', '05-note', '06-note-scores', '07-sim-meteor', '10-sim-fullscreen', '11-map-search', 'mini-qr']) {
+  for (const need of ['01-overview', '02-panel-date-place', '02b-map', '07-type-menu', '04-results', '05-note', '06-note-scores', '07-sim-meteor', '10-sim-fullscreen', '11-map-search', 'mini-qr']) {
     assert.ok(links.some((x) => x[2].includes(need)), '缺核心配图 ' + need)
   }
 })
@@ -84,7 +84,7 @@ test('更新总览：分类齐全且包含最新版本', () => {
   const file = join(ROOT, 'docs', 'updates.md')
   assert.ok(existsSync(file), '缺 docs/updates.md')
   const md = readFileSync(file, 'utf8')
-  assert.ok(md.includes('0.4.22'), '应包含最新 0.4.22')
+  assert.ok(md.includes('0.4.23'), '应包含最新 0.4.23')
   for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 结果与详情', '## 4. 画面模拟', '## 5. 交互与小程序', '## 6. 工程与发布', '## 版本时间线']) {
     assert.ok(md.includes(h), '缺章节 ' + h)
   }

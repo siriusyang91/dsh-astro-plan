@@ -14,7 +14,7 @@
  * 注意：沙箱里起不了 Edge（mojo 命名管道会被拦），需要 danger-full-access 批准一次。
  */
 
-import { mkdirSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -25,6 +25,7 @@ import { page } from '../lib/webui.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..')
+const GEO = JSON.parse(readFileSync(join(ROOT, 'lib', 'data', 'china.json'), 'utf8'))
 const OUT_DIR = join(ROOT, 'docs', 'images')
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 const PYTHON_CANDIDATES = [
@@ -57,7 +58,7 @@ const SCENARIOS = [
   {
     file: '05-note',
     eventType: 'deepsky',
-    query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
+    query: { dateStart: nearDate(1), dateEnd: nearDate(2), siteLimit: 40 },
     actions: 'toggle(1)',
     crop: ['#noteHost .note'],
     note: '便签七区块',
@@ -130,6 +131,14 @@ const SCENARIOS = [
     note: '全屏画面模拟与 HUD',
   },
   {
+    file: '02b-map',
+    eventType: 'deepsky',
+    query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
+    actions: "setTimeout(function(){ try { openMap() } catch (e) {} }, 300)",
+    crop: ['#mapModal .ap-map-panel'],
+    note: '地图选点（省份轮廓）',
+  },
+  {
     file: '11-map-search',
     eventType: 'deepsky',
     query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
@@ -150,6 +159,39 @@ const SCENARIOS = [
 const only = process.argv.slice(2)
 const selected = only.length ? SCENARIOS.filter((s) => only.some((prefix) => s.file.startsWith(prefix))) : SCENARIOS
 
+/** 固定天气样本：覆盖今天起 5 天，供手册便签展示完整天气明细 */
+function nearDate(offset) {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return d.toISOString().slice(0, 10)
+}
+
+function stubWeather() {
+  const hours = []
+  const now = new Date()
+  const cloud = [12, 8, 6, 10, 18, 22, 15, 9, 14, 20, 11, 7, 13, 16, 19, 21, 17, 12, 8, 6, 10, 14, 18, 20]
+  for (let d = 0; d < 6; d += 1) {
+    for (let h = 0; h < 24; h += 1) {
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h)
+      hours.push(t)
+    }
+  }
+  const iso = hours.map((t) => t.toISOString().slice(0, 13) + ':00')
+  const n = hours.length
+  return {
+    __source: 'open-meteo',
+    hourly: {
+      time: iso,
+      temperature_2m: Array.from({ length: n }, (_, i) => 12 + 6 * Math.sin((i % 24) / 24 * Math.PI * 2)),
+      dew_point_2m: Array.from({ length: n }, (_, i) => 4 + 4 * Math.sin((i % 24) / 24 * Math.PI * 2)),
+      cloudcover: Array.from({ length: n }, (_, i) => cloud[i % 24]),
+      precipitation_probability: Array.from({ length: n }, () => 5),
+      wind_speed_10m: Array.from({ length: n }, (_, i) => 8 + 4 * Math.sin(i / 3)),
+      visibility: Array.from({ length: n }, () => 24000),
+    },
+  }
+}
+
 function edge(args) {
   return spawnSync(EDGE, args, { encoding: 'utf8', timeout: 120000 })
 }
@@ -159,10 +201,14 @@ async function buildHtml(scenario) {
   const result = await search({ eventType: scenario.eventType, withSim: true, pageSize: 20, ...scenario.query })
   if (!result || result.ok === false) throw new Error(`${scenario.file}: 检索失败 ${result && result.message}`)
   const stub = `
-window.__PREVIEW__ = { meta: ${JSON.stringify(metaData)}, data: ${JSON.stringify(result)} };
+window.__PREVIEW__ = { meta: ${JSON.stringify(metaData)}, data: ${JSON.stringify(result)}, geo: ${JSON.stringify(GEO)}, weather: ${JSON.stringify(stubWeather())} };
 window.fetch = function (url) {
-  var payload = String(url).indexOf('/api/meta') >= 0 ? window.__PREVIEW__.meta : window.__PREVIEW__.data;
-  return Promise.resolve({ json: function () { return Promise.resolve(payload); } });
+  var u = String(url);
+  var payload;
+  if (u.indexOf('/api/geo') >= 0) payload = window.__PREVIEW__.geo;
+  else if (u.indexOf('open-meteo') >= 0 || u.indexOf('met.no') >= 0 || u.indexOf('7timer') >= 0) payload = window.__PREVIEW__.weather;
+  else payload = u.indexOf('/api/meta') >= 0 ? window.__PREVIEW__.meta : window.__PREVIEW__.data;
+  return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(payload); } });
 };
 if (navigator.geolocation) navigator.geolocation.getCurrentPosition = function (ok, fail) { fail && fail(); };
 function __guideRects() {

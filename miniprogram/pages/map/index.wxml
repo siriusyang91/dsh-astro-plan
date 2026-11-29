@@ -18,20 +18,7 @@
     <view class="picked">{{selectedText}}</view>
     <view class="hint" wx:if="{{hint}}">{{hint}}</view>
 
-    <button class="btn search-place-btn" bindtap="toggleSearch">🔍 搜索任意地点</button>
-
-    <view wx:if="{{searchOpen}}" class="search-panel">
-      <view class="search-row">
-        <input class="search-input" value="{{searchText}}" placeholder="输入地名，如 西湖、冷湖" bindinput="onSearchInput" bindconfirm="doSearch" confirm-type="search" />
-        <button class="btn search-go" bindtap="doSearch">搜索</button>
-      </view>
-      <view wx:if="{{searching}}" class="search-tip">搜索中…</view>
-      <view wx:elif="{{searchDone && !searchResults.length}}" class="search-tip">没有找到该地点，试试更通用的名称</view>
-      <view wx:for="{{searchResults}}" wx:key="index" class="search-item" bindtap="onPickResult" data-idx="{{index}}">
-        <text class="search-name">{{item.name}}</text>
-        <text class="search-sub">{{item.sub}}</text>
-      </view>
-    </view>
+    <button class="btn search-place-btn" bindtap="onSearchPlace">🔍 搜索任意地点</button>
 
     <view class="coord-row">
       <view class="coord-field">

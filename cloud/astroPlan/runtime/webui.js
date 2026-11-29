@@ -448,6 +448,11 @@ function fillProvinces(){
   provincesOf(region).forEach(function(p){ var o=document.createElement('option'); o.value=p.name; o.textContent=p.name; sel.appendChild(o); });
   fillSites();
 }
+function customSiteText(){
+  if(!state.custom) return '';
+  var name = state.custom.name || '自定义点';
+  return name + '（' + formatLatLon(state.custom.lat, state.custom.lon, 3) + '）';
+}
 function fillSites(){
   var region = el('region').value, province = el('province').value;
   var sel = el('site'); sel.innerHTML = '';
@@ -459,6 +464,9 @@ function fillSites(){
     return true;
   }).sort(function(a,b){ return a.bortle-b.bortle; });
   list.forEach(function(s){ var o=document.createElement('option'); o.value=s.id; o.textContent=s.name+'（波特尔 '+s.bortle+'）'; sel.appendChild(o); });
+  if(state.custom){
+    var co=document.createElement('option'); co.value='__custom__'; co.textContent=customSiteText(); sel.appendChild(co);
+  }
 }
 
 /* 出发地点并入顶部提示行：这样正文小字只剩「候选统计 / 点击行展开详情 / 备注」三行 */
@@ -579,6 +587,7 @@ function onProvinceChange(){
 /* 地点变化：自动带出地区 + 省份 */
 function onSiteChange(){
   var id = el('site').value;
+  if(id === '__custom__'){ return; }
   if(id === '__here__'){
     // 显式选择目前所在地：定位一次并缓存（失败静默）
     resolveHerePoint();
@@ -650,7 +659,9 @@ function openMap(){
         el('region').value = ''; fillProvinces();
         el('province').value = ''; fillSites();
         el('site').value = '';
-        setMapBtn(result.name || ('自定义点 ' + formatLatLon(result.lat, result.lon, 3)));
+        fillSites();
+        el('site').value = '__custom__';
+        setMapBtn(customSiteText());
       }
       closeMap();
     },

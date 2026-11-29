@@ -552,8 +552,15 @@ test('网页地图：确认结果带地名并写入查询', async () => {
   const map = readFileSync(join(ROOT, 'lib', 'mapview.js'), 'utf8')
   assert.ok(map.includes('name: picked.name ||'), 'point 确认结果应带 name')
   const web = readFileSync(join(ROOT, 'lib', 'webui.js'), 'utf8')
-  assert.ok(web.includes("result.name || ('自定义点 '"), '按钮应优先显示地名')
+  assert.ok(web.includes('setMapBtn(customSiteText())'), '按钮应显示地名与经纬度')
   assert.ok(web.includes("q.set('siteName', state.custom.name)"), '查询应带 siteName')
   const client = readFileSync(join(ROOT, 'lib', 'client.js'), 'utf8')
   assert.ok(client.includes('customPoint.name ||'), 'Tab 按钮应优先显示地名')
+})
+
+test('网页：自定义地点写入目标地点下拉', () => {
+  const src = readFileSync(join(ROOT, 'lib', 'webui.js'), 'utf8')
+  assert.ok(src.includes("co.value='__custom__'"), '地点下拉应追加自定义项')
+  assert.ok(src.includes('customSiteText()'), '名称 + 经纬度')
+  assert.ok(src.includes("id === '__custom__'"), '选择自定义项时保留点位')
 })

@@ -10,6 +10,7 @@
       <text class="sec-title">{{item.title}}</text>
     </view>
     <view wx:for="{{item.paras}}" wx:for-item="p" wx:key="*this" class="para">{{p}}</view>
+    <view wx:for="{{item.small}}" wx:for-item="s" wx:key="*this" class="small">{{s}}</view>
     <view wx:if="{{item.points.length}}" class="points">
       <view wx:for="{{item.points}}" wx:for-item="pt" wx:key="*this" class="point">· {{pt}}</view>
     </view>

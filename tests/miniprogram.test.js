@@ -777,7 +777,7 @@ test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.28'"), '包版本 1.1.28')
+  assert.ok(app.includes("miniVersion: '1.1.29'"), '包版本 1.1.29')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -846,4 +846,22 @@ test('小程序：日期卡提示与地名带入', () => {
   assert.ok(!wxml.includes('跨度上限 5 年'), '日期卡不再显示跨度提示')
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
   assert.ok(js.includes('opts.siteName = this.data.custom.name'), '自定义点应带地名')
+})
+
+test('小程序：自定义地点显示在目标地点并带经纬度', () => {
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
+  assert.ok(js.includes('__custom__'), '地点列表应有自定义项')
+  assert.ok(js.includes('function customLabel'), '应拼接名称与经纬度')
+  assert.ok(js.includes('options.length - 1'), 'siteIndex 应指向自定义项')
+  assert.ok(js.includes('opts.siteName = this.data.custom.name'), '查询应带地名')
+})
+
+test('小程序手册：打开小节的小字与数据规模', () => {
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.js'), 'utf8')
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.wxml'), 'utf8')
+  const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.wxss'), 'utf8')
+  assert.ok(!js.includes('右上角显示当前版本号'), '删除版本号说明')
+  assert.ok(js.includes('如果你是第一次使用这个小程序，不用把所有条件都改一遍'), '首次使用句子')
+  assert.ok(js.includes('305 个站点、282 个目标'), '数据规模说明')
+  assert.ok(wxml.includes('item.small') && css.includes('.small {'), '小字渲染')
 })

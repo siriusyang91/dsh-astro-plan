@@ -7,6 +7,13 @@ function siteOptions(list) {
   return [{ id: '', label: '全部具体地点' }, { id: '__here__', label: '目前所在地' }].concat(list || [])
 }
 
+/** 自定义点：名称 + 经纬度 */
+function customLabel(custom) {
+  if (!custom) return ''
+  const name = custom.name || '自定义点'
+  return `${name}（${Number(custom.lat).toFixed(3)}, ${Number(custom.lon).toFixed(3)}）`
+}
+
 Page({
   data: {
     loading: true,
@@ -76,7 +83,7 @@ Page({
       // 自定义点：重置地区/省份
       this.setData({
         custom: picked,
-        customLabel: `自定义点 ${picked.lat.toFixed(3)}, ${picked.lon.toFixed(3)}`,
+        customLabel: customLabel(picked),
         regionIndex: 0,
         provinceIndex: 0,
       })
@@ -144,11 +151,13 @@ Page({
       })
       .sort((a, b) => a.bortle - b.bortle)
       .map((s) => ({ id: s.id, label: `${s.name}（B${s.bortle}）` }))
+    let options = siteOptions(sites)
+    if (this.data.custom) options = options.concat([{ id: '__custom__', label: customLabel(this.data.custom) }])
     const data = {
       provinceIndex,
-      sites: siteOptions(sites),
+      sites: options,
     }
-    if (!keepSite) data.siteIndex = 0
+    if (!keepSite) data.siteIndex = this.data.custom ? options.length - 1 : 0
     this.setData(data)
   },
 
@@ -215,6 +224,10 @@ Page({
   onSite(e) {
     const index = Number(e.detail.value)
     const id = this.data.sites[index].id
+    if (id === '__custom__') {
+      this.setData({ siteIndex: index })
+      return
+    }
     if (id === '__here__') {
       this.setData({ siteIndex: index, custom: null, customLabel: '', regionIndex: 0, provinceIndex: 0 })
       if (this.meta) this.applyRegion(0, true)

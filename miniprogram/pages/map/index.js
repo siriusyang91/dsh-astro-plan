@@ -28,6 +28,7 @@ Page({
     picked: null,
     selectedSiteId: '',
     loading: true,
+    searchText: '',
   },
 
   onLoad() {
@@ -114,6 +115,32 @@ Page({
   },
 
   /** 点击地图空白：作为自定义点（清除预设选中态） */
+  onSearchInput(e) {
+    this.setData({ searchText: e.detail.value })
+  },
+
+  /** 搜索任意地点：用微信原生地点搜索，选中后回填并定位 */
+  onSearchPlace() {
+    if (typeof wx.chooseLocation !== 'function') {
+      wx.showToast({ title: '当前微信版本不支持地点搜索', icon: 'none' })
+      return
+    }
+    wx.chooseLocation({
+      success: (res) => {
+        const lat = Number(res.latitude)
+        const lon = Number(res.longitude)
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
+        const name = (res.name || res.address || '').trim()
+        this.setData({ markers: this.buildMarkers(''), selectedSiteId: '', presetIndex: 0, latitude: lat, longitude: lon, scale: 12 })
+        this.setPoint(lat, lon, { name })
+      },
+      fail: (err) => {
+        const msg = String((err && err.errMsg) || '')
+        if (!/cancel/iu.test(msg)) wx.showToast({ title: '地点搜索不可用', icon: 'none' })
+      },
+    })
+  },
+
   onMapTap(e) {
     const detail = e.detail || {}
     const lat = detail.latitude
@@ -138,7 +165,7 @@ Page({
     const name = extra.name || (nearest && best <= 3 ? nearest.name : '')
     const label = extra.siteId
       ? `预设点 · ${name}`
-      : `自定义 · ${hemiText(lat, 'lat')}, ${hemiText(lon, 'lon')}`
+      : (extra.name ? extra.name : `自定义 · ${hemiText(lat, 'lat')}, ${hemiText(lon, 'lon')}`)
     const origin = this.origin()
     this.setData({
       picked: { lat, lon, ...extra },
@@ -156,7 +183,7 @@ Page({
         width: 14,
         height: 14,
         callout: {
-          content: extra.siteId ? name : `${hemiText(lat, 'lat')}, ${hemiText(lon, 'lon')}`,
+          content: extra.siteId || extra.name ? name : `${hemiText(lat, 'lat')}, ${hemiText(lon, 'lon')}`,
           display: 'ALWAYS',
           padding: 8,
           borderRadius: 6,

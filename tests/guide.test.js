@@ -14,21 +14,21 @@ const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
 const facts = guideFacts()
 
 const SECTIONS = [
-  '三种入口', '安装与打开', '查询区', '结果列表', '展开详情（便签）', '拍摄参数怎么来的',
-  '画面模拟', '天气', '评分模型', '数据与更新', '在对话里怎么问', 'HTTP API', '已知边界与常见问题', '术语表',
+  '打开与第一次查询', '第一步：选拍摄日期', '第二步：选目的地与出发地', '第三步：选目标类型',
+  '点「开始计划」之后发生什么', '读结果列表', '展开便签', '画面模拟', '小程序版', '常见问题',
 ]
 
-test('用户指南：14 个章节齐全且按顺序编号', () => {
+test('用户手册：10 个流程章节齐全且按顺序编号', () => {
   SECTIONS.forEach((title, index) => {
     const heading = `## ${index + 1}. ${title}`
     assert.ok(guide.includes(heading), `缺少章节：${heading}`)
   })
-  assert.ok(guide.startsWith('# 星野计划 · 用户指南'), '一级标题应为「星野计划 · 用户指南」')
+  assert.ok(guide.startsWith('# 星野计划 · 用户手册'), '一级标题应为「星野计划 · 用户手册」')
 })
 
-test('用户指南：正文引用的配图都存在、够大也够小、alt 不空', () => {
-  const links = [...guide.matchAll(/!\[([^\]]*)\]\((images\/[^)]+\.png)\)/gu)]
-  assert.ok(links.length >= 8, `配图至少 8 张，实际 ${links.length}`)
+test('用户手册：配图存在、被引用且 alt 不为空', () => {
+  const links = [...guide.matchAll(/!\[([^\]]*)\]\((images\/[^)]+\.(?:png|jpg))\)/gu)]
+  assert.ok(links.length >= 12, `配图至少 12 张，实际 ${links.length}`)
   for (const [, alt, rel] of links) {
     assert.ok(alt.trim().length > 0, `${rel} 的 alt 不能为空`)
     const file = join(ROOT, 'docs', rel)
@@ -37,16 +37,12 @@ test('用户指南：正文引用的配图都存在、够大也够小、alt 不�
     assert.ok(size > 5 * 1024, `${rel} 只有 ${size} 字节，像是渲染失败`)
     assert.ok(size < 900 * 1024, `${rel} 有 ${Math.round(size / 1024)} KB，太大了`)
   }
-})
-
-test('用户指南：所有生成的配图都被正文引用（不留孤儿图）', () => {
-  const used = new Set([...guide.matchAll(/\((images\/[^)]+\.png)\)/gu)].map((m) => m[1]))
-  for (const name of ['01-overview', '02-results', '03-note', '04-sim-meteor', '05-sim-equatorial', '06-sim-moon', '07-type-menu', '08-pager', '08b-pager-detail']) {
-    assert.ok(used.has(`images/${name}.png`), `配图 ${name}.png 没被引用`)
+  for (const need of ['01-overview', '02-panel-date-place', '07-type-menu', '04-results', '05-note', '06-note-scores', '07-sim-meteor', '10-sim-fullscreen', '11-map-search', 'mini-qr']) {
+    assert.ok(links.some((x) => x[2].includes(need)), '缺核心配图 ' + need)
   }
 })
 
-test('用户指南：站点、目标、彗星、星表数字与数据一致', () => {
+test('用户手册：数字与数据一致', () => {
   assert.ok(guide.includes(`${facts.sites.total} 个`), `站点数应为 ${facts.sites.total}`)
   assert.ok(guide.includes(`${facts.sites.provinces} 个省级行政区`), `省级数应为 ${facts.sites.provinces}`)
   assert.ok(guide.includes(`${facts.targets.total} 个`), `目标数应为 ${facts.targets.total}`)
@@ -60,30 +56,19 @@ test('用户指南：站点、目标、彗星、星表数字与数据一致', ()
   assert.ok(guide.includes(`${facts.sky.milkywayLevels} 级银河`), `银河等值线应为 ${facts.sky.milkywayLevels} 级`)
 })
 
-test('用户指南：类型、列数、分页、视场、权重与代码一致', () => {
-  assert.ok(guide.includes(`${facts.types.total} 个类型`), `类型数应为 ${facts.types.total}`)
+test('用户手册：16 类目标与四个分组齐全', () => {
   for (const group of facts.types.groups) {
     assert.ok(guide.includes(group.label), `缺少分组 ${group.label}`)
     for (const type of group.types) assert.ok(guide.includes(type), `缺少类型 ${type}`)
   }
-  assert.ok(guide.includes('八列'), '结果表应是八列')
-  assert.ok(guide.includes(`${facts.ui.pageSize} 条/页`), `分页应为每页 ${facts.ui.pageSize} 条`)
-  assert.ok(guide.includes(`${facts.ui.fovRange[0]}°–${facts.ui.fovRange[1]}°`), '视场范围应与渲染器一致')
-  const { weights } = facts.scoring
-  assert.ok(guide.includes(`**${weights.sky}**`), `天象权重应为 ${weights.sky}`)
-  assert.ok(guide.includes(`**${weights.weather}**`), `天气权重应为 ${weights.weather}`)
-  assert.ok(guide.includes(`**${weights.foreground}**`), `地景权重应为 ${weights.foreground}`)
-  assert.ok(guide.includes(`**${weights.pollution}**`), `光污染权重应为 ${weights.pollution}`)
-  assert.ok(guide.includes(`**${weights.moon}**`), `月相权重应为 ${weights.moon}`)
 })
 
-test('用户指南：三个 HTTP 端点与五个工具动作都写到了', () => {
-  for (const endpoint of ['/astro-plan/api/meta', '/astro-plan/api/search', '/astro-plan/api/night']) {
-    assert.ok(guide.includes(endpoint), `缺少端点 ${endpoint}`)
+test('用户手册：画面模拟包含控件、全屏与各题材说明', () => {
+  for (const k of ['播放/暂停', '进度条', '坐标系', '跟踪', '星座名', '全屏', '查看不同时刻', '地平系坐标', '赤道系坐标', '视野角度']) {
+    assert.ok(guide.includes(k), '画面模拟缺 ' + k)
   }
-  for (const action of ['search', 'window', 'meta', 'events', 'params']) {
-    assert.ok(guide.includes(`\`${action}\``), `缺少工具动作 ${action}`)
-  }
+  assert.ok(guide.includes('最佳时段前后各扩展 6 个小时'), '时间轴范围说明')
+  assert.ok(guide.includes('不要移动'), '地图选点操作说明')
 })
 
 test('介绍文本：中英都在 200 字符以内，且 package.json 与市场配置一致', () => {
@@ -99,8 +84,16 @@ test('更新总览：分类齐全且包含最新版本', () => {
   const file = join(ROOT, 'docs', 'updates.md')
   assert.ok(existsSync(file), '缺 docs/updates.md')
   const md = readFileSync(file, 'utf8')
-  assert.ok(md.includes('0.4.20'), '应包含最新 0.4.20')
+  assert.ok(md.includes('0.4.21'), '应包含最新 0.4.21')
   for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 结果与详情', '## 4. 画面模拟', '## 5. 交互与小程序', '## 6. 工程与发布', '## 版本时间线']) {
     assert.ok(md.includes(h), '缺章节 ' + h)
   }
+})
+
+test('网页手册页：生成 guide.html 且包含流程章节', () => {
+  const file = join(ROOT, 'lib', 'data', 'guide.html')
+  assert.ok(existsSync(file), '缺 lib/data/guide.html（先跑 node tools/build-guide-html.mjs）')
+  const html = readFileSync(file, 'utf8')
+  assert.ok(html.includes('星野计划'), '手册页应含标题')
+  for (const t of SECTIONS.slice(0, 4)) assert.ok(html.includes(t), '手册页缺章节 ' + t)
 })

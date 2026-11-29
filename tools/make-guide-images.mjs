@@ -47,7 +47,7 @@ const SCENARIOS = [
     note: '页头 + 查询区',
   },
   {
-    file: '02-results',
+    file: '04-results',
     eventType: 'deepsky',
     query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
     crop: ['#stats', '#row7'],
@@ -55,7 +55,7 @@ const SCENARIOS = [
     note: '结果表 + 分页',
   },
   {
-    file: '03-note',
+    file: '05-note',
     eventType: 'deepsky',
     query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
     actions: 'toggle(1)',
@@ -63,7 +63,7 @@ const SCENARIOS = [
     note: '便签七区块',
   },
   {
-    file: '04-sim-meteor',
+    file: '07-sim-meteor',
     eventType: 'meteor',
     query: { dateStart: '2027-08-12', dateEnd: '2027-08-13', siteLimit: 40 },
     actions: "toggle(0); setTimeout(function(){ var r=document.getElementById('simrange0'); if(!r) return; var n=parseInt(r.max,10)||0; seekSim(0, Math.round(n*0.5)) }, 500)",
@@ -72,7 +72,7 @@ const SCENARIOS = [
     note: '画面模拟：流星雨',
   },
   {
-    file: '05-sim-equatorial',
+    file: '08-sim-equatorial',
     eventType: 'milkyway',
     query: { dateStart: '2027-06-10', dateEnd: '2027-06-12', siteLimit: 40 },
     actions: 'toggle(0); setTimeout(function(){ setMode(0, "eq") }, 400)',
@@ -81,7 +81,7 @@ const SCENARIOS = [
     note: '画面模拟：赤道坐标',
   },
   {
-    file: '06-sim-moon',
+    file: '09-sim-moon',
     eventType: 'conjunction',
     query: { dateStart: '2026-12-01', dateEnd: '2026-12-08', siteLimit: 40 },
     actions: "toggle(0); setTimeout(function(){ var t=document.getElementById('track0'); if(t && !t.checked){ t.checked=true; toggleTrack(0,true) } var r=document.getElementById('simrange0'); if(!r) return; var n=parseInt(r.max,10)||0; seekSim(0, Math.round(n*0.6)) }, 500)",
@@ -105,6 +105,37 @@ const SCENARIOS = [
     crop: ['#stats', '#list'],
     viewportHeight: 1850,
     note: '统计行 + 分页条',
+  },
+  {
+    file: '02-panel-date-place',
+    eventType: 'deepsky',
+    query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
+    crop: ['[data-row="date"]', '[data-row="where"]'],
+    note: '日期与地点',
+  },
+  {
+    file: '06-note-scores',
+    eventType: 'deepsky',
+    query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
+    actions: 'toggle(0)',
+    crop: ['#noteHost .noteleft'],
+    note: '推荐度明细',
+  },
+  {
+    file: '10-sim-fullscreen',
+    eventType: 'milkyway',
+    query: { dateStart: '2027-06-10', dateEnd: '2027-06-12', siteLimit: 40 },
+    actions: "toggle(0); setTimeout(function(){ try { focusSim() } catch (e) {} }, 600)",
+    crop: ['#noteModal .ap-note-panel'],
+    note: '全屏画面模拟与 HUD',
+  },
+  {
+    file: '11-map-search',
+    eventType: 'deepsky',
+    query: { dateStart: '2027-03-10', dateEnd: '2027-03-12', siteLimit: 40 },
+    actions: "setTimeout(function(){ try { openMap() } catch (e) {} }, 300)",
+    crop: ['#mapModal .ap-map-panel'],
+    note: '地图选点与地点搜索',
   },
   {
     file: '08b-pager-detail',

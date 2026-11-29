@@ -95,7 +95,7 @@ function describePick(picked, sites) {
       }
       return picked.name || '站点'
     }
-    return formatHemi(picked.lat, 'lat') + ', ' + formatHemi(picked.lon, 'lon')
+    return (picked.name ? picked.name + ' · ' : '') + formatHemi(picked.lat, 'lat') + ', ' + formatHemi(picked.lon, 'lon')
   }
 
   function mount(host, opts) {
@@ -121,6 +121,11 @@ function describePick(picked, sites) {
       '<div class="ap-map-bar">' +
         '<span class="ap-map-title">点击地图上的站点直接选中；拖动平移，滚轮缩放</span>' +
         '<button type="button" class="ap-map-close">关闭</button>' +
+      '</div>' +
+      '<div class="ap-map-search">' +
+        '<input class="ap-map-q" spellcheck="false" placeholder="搜索任意地点（如 冷湖、西湖）" />' +
+        '<button type="button" class="ap-map-qgo">搜索</button>' +
+        '<div class="ap-map-qlist" hidden></div>' +
       '</div>' +
       '<div class="ap-map-canvas"><canvas></canvas>' +
         '<div class="ap-map-attrib">© Esri, HERE, Garmin, USGS · 瓦片经本地代理</div>' +
@@ -466,6 +471,49 @@ function describePick(picked, sites) {
       state.picked = { kind: 'point', lat: lat, lon: lon }
       if (focusMap) { state.center.lat = lat; state.center.lon = lon }
       draw()
+    }
+    // —— 地点搜索（后端 /api/geocode：本地站点/省市 + Open-Meteo） ——
+    var qInput = root.querySelector('.ap-map-q')
+    var qBtn = root.querySelector('.ap-map-qgo')
+    var qList = root.querySelector('.ap-map-qlist')
+    function hideQList() { if (qList) { qList.hidden = true; qList.innerHTML = '' } }
+    function pickPlace(r) {
+      var lat = Number(r.lat)
+      var lon = Number(r.lon)
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
+      state.picked = { kind: 'point', lat: lat, lon: lon, name: r.name || '' }
+      state.center.lat = lat
+      state.center.lon = lon
+      state.z = 10
+      state.bortle = null
+      refreshBortle(lat, lon)
+      hideQList()
+      draw()
+    }
+    function runPlaceSearch() {
+      var q = (qInput.value || '').trim()
+      if (!q) return
+      qList.hidden = false
+      qList.innerHTML = '<div class="ap-map-qempty">搜索中…</div>'
+      fetch('/astro-plan/api/geocode?q=' + encodeURIComponent(q))
+        .then(function (r) { return r.json() })
+        .then(function (d) {
+          var results = (d && d.results) || []
+          if (!results.length) { qList.innerHTML = '<div class="ap-map-qempty">没有找到该地点，试试更通用的名称</div>'; return }
+          qList.innerHTML = results.slice(0, 12).map(function (r, idx) {
+            var sub = r.sub || (r.source === 'site' ? '站点' : '')
+            return '<div class="ap-map-qitem" data-idx="' + idx + '">' + r.name + (sub ? '<small>' + sub + '</small>' : '') + '</div>'
+          }).join('')
+          Array.prototype.forEach.call(qList.querySelectorAll('.ap-map-qitem'), function (el) {
+            el.addEventListener('click', function () { pickPlace(results[Number(el.getAttribute('data-idx'))]) })
+          })
+        })
+        .catch(function () { qList.innerHTML = '<div class="ap-map-qempty">地理编码暂不可用，可以改用坐标输入</div>' })
+    }
+    if (qBtn) qBtn.addEventListener('click', runPlaceSearch)
+    if (qInput) {
+      qInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') runPlaceSearch() })
+      qInput.addEventListener('input', function () { clearTimeout(qInput._t); qInput._t = setTimeout(runPlaceSearch, 300) })
     }
     var coordTimer = null
     function onCoordInput() {

@@ -1,0 +1,19 @@
+<scroll-view class="manual" scroll-y>
+  <view class="hero">
+    <view class="hero-title">星野计划 · 使用手册</view>
+    <view class="hero-sub">按真实使用流程编写：从打开到拿到一张可执行的拍摄计划</view>
+  </view>
+
+  <view wx:for="{{sections}}" wx:key="title" class="sec">
+    <view class="sec-head">
+      <text class="sec-icon">{{item.icon}}</text>
+      <text class="sec-title">{{item.title}}</text>
+    </view>
+    <view wx:for="{{item.paras}}" wx:for-item="p" wx:key="*this" class="para">{{p}}</view>
+    <view wx:if="{{item.points.length}}" class="points">
+      <view wx:for="{{item.points}}" wx:for-item="pt" wx:key="*this" class="point">· {{pt}}</view>
+    </view>
+  </view>
+
+  <view class="foot">网页版手册内容更完整，可在插件页面右下角打开。</view>
+</scroll-view>

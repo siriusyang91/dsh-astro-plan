@@ -156,14 +156,14 @@ test('界面：地图只剩地形底图、点站点选中、无搜索/无设为�
   for (const keyword of ['地图选点', '__apMap', 'ap-map-pick-label', 'ap-map-title', 'mapModal', 'siteLat', 'onSiteChange', 'onProvinceChange', 'selectSite']) {
     assert.ok(page.includes(keyword), `页面缺少：${keyword}`)
   }
-  for (const gone of ['ap-map-q', 'ap-map-style', '把此点设为出发地', 'ap-map-setorigin', 'ap-map-result']) {
+  for (const gone of ['ap-map-style', '把此点设为出发地', 'ap-map-setorigin', 'ap-map-result']) {
     assert.ok(!page.includes(gone), `页面不应再有：${gone}`)
   }
   const client = read('lib/client.js')
   for (const keyword of ['地图选点', '__apMap', 'ap-map-modal', 'customPoint', "qs.set('siteLat'", "result.kind === 'site'", 'ap-map-pick-label']) {
     assert.ok(client.includes(keyword), `Tab 缺少：${keyword}`)
   }
-  for (const gone of ['ap-map-q', 'ap-map-style', '把此点设为出发地']) {
+  for (const gone of ['ap-map-style', '把此点设为出发地']) {
     assert.ok(!client.includes(gone), `Tab 不应再有：${gone}`)
   }
 })

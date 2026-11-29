@@ -18,6 +18,11 @@
     <view class="picked">{{selectedText}}</view>
     <view class="hint" wx:if="{{hint}}">{{hint}}</view>
 
+    <view class="search-row">
+      <input class="search-input" value="{{searchText}}" placeholder="搜索任意地点（如 西湖、冷湖）" bindinput="onSearchInput" bindconfirm="onSearchPlace" confirm-type="search" />
+      <button class="btn btn-ghost search-go" bindtap="onSearchPlace">搜索</button>
+    </view>
+
     <view class="coord-row">
       <view class="coord-field">
         <view class="label">纬度</view>

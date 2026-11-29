@@ -14,6 +14,11 @@ import { searchPlaces } from './geocode.js'
 import { bortleAt } from './pollution.js'
 import { getTile } from './tiles.js'
 import { SITES, PROVINCES, CITIES } from './catalog.js'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const GUIDE_FILE = join(dirname(fileURLToPath(import.meta.url)), 'data', 'guide.html')
 
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload)
@@ -71,6 +76,13 @@ export function installApi(ctx) {
     try {
       if (path === '/astro-plan' || path === '/astro-plan/' || path === '/astro-plan/index.html') {
         sendHtml(res, 200, page())
+        return
+      }
+      if (req.method === 'GET' && path === '/astro-plan/guide') {
+        let html = ''
+        try { html = readFileSync(GUIDE_FILE, 'utf8') } catch { html = '<!doctype html><meta charset="utf-8"><p>手册尚未生成，请运行 node tools/build-guide-html.mjs</p>' }
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+        res.end(html)
         return
       }
       if (req.method === 'GET' && path === '/astro-plan/api/meta') {

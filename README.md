@@ -8,6 +8,12 @@
 
 ![查询区与页头](https://raw.githubusercontent.com/SiriusYANG91/dsh-astro-plan/main/docs/images/01-overview.png)
 
+## 用户手册
+
+- 网页版：[docs/user-guide.md](docs/user-guide.md)（插件页面与查询面板右下角「手册」可直接打开）
+- 小程序版：小程序首页右下角「?」，或见 [docs/miniprogram.md](docs/miniprogram.md)
+- 更新历史：[docs/updates.md](docs/updates.md)
+
 ## 功能速览
 
 | 能力 | 规模 / 说明 |
@@ -48,7 +54,7 @@ https://raw.githubusercontent.com/SiriusYANG91/dsh-astro-plan/main/docs/market-i
 **2）npm**
 
 ```bash
-dsh plugin --profile desktop add dsh-astro-plan@0.4.20
+dsh plugin --profile desktop add dsh-astro-plan@0.4.21
 ```
 
 **3）本地目录（开发）**

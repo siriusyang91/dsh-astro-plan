@@ -453,3 +453,16 @@ test('新闻：180 天内、正文 ≥30 字、按周稳定', async () => {
   const m = meta()
   assert.ok(Array.isArray(m.news) && m.news.length > 0, 'meta 应带新闻')
 })
+
+test('网页：使用手册页与入口', async () => {
+  const ctx = fakeCtx()
+  installApi(ctx)
+  const out = await invoke(ctx.captured.route, '/astro-plan/guide')
+  assert.equal(out.status, 200)
+  assert.match(out.headers['content-type'] || '', /text\/html/)
+  assert.ok(String(out.body).includes('星野计划'), '手册页应含标题')
+  const { page } = await import('../lib/webui.js')
+  assert.ok(page().includes('href="/astro-plan/guide"'), '查询面板应有手册入口')
+  const client = readFileSync(join(ROOT, 'lib', 'client.js'), 'utf8')
+  assert.ok(client.includes("href: '/astro-plan/guide'"), 'Tab 应有手册入口')
+})

@@ -72,6 +72,8 @@ h1 .ver{font-size:11px;color:var(--dim2);letter-spacing:0;margin-left:6px;border
 .sub{color:var(--dim2);font-size:12px;margin-top:3px}
 .wrap{max-width:1280px;margin:0 auto;padding:12px 18px 56px}
 
+.guide-fab{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--row-line);color:var(--muted);font-size:12.5px;text-decoration:none;background:transparent}
+.guide-fab:hover{color:var(--text);border-color:var(--accent)}
 /* ---------- 查询区：四行分组，每行要素同一行 ---------- */
 .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:12px;padding:8px 14px 10px}
 .prow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--dash)}
@@ -188,6 +190,16 @@ button:disabled{opacity:.5;cursor:default}
 .ap-map-bar{display:flex;gap:8px;align-items:center}
 .ap-map-bar button,.ap-map-read button{padding:4px 10px;border-radius:7px;border:1px solid #2b3a55;background:#16223a;color:#cfe0f7;cursor:pointer}
 .ap-map-canvas{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;background:#0b1220}
+.ap-map-search{position:relative;display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(120,150,200,.18)}
+.ap-map-q{flex:1;height:30px;padding:0 10px;border-radius:8px;border:1px solid rgba(120,150,200,.28);background:rgba(255,255,255,.06);color:#dfe7f5;font-size:12.5px}
+.ap-map-qgo{height:30px;padding:0 14px;border-radius:8px;border:1px solid rgba(120,150,200,.35);background:rgba(47,102,201,.35);color:#dfe7f5;font-size:12.5px;cursor:pointer}
+.ap-map-qlist{position:absolute;left:10px;right:10px;top:44px;max-height:220px;overflow:auto;background:#131a26;border:1px solid rgba(120,150,200,.3);border-radius:10px;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.ap-map-qlist[hidden]{display:none}
+.ap-map-qitem{padding:7px 10px;font-size:12.5px;color:#dfe7f5;cursor:pointer;border-bottom:1px solid rgba(120,150,200,.12)}
+.ap-map-qitem:hover{background:rgba(88,140,220,.18)}
+.ap-map-qitem small{color:#8fa3c0;margin-left:6px}
+.ap-map-qempty{padding:9px 10px;font-size:12px;color:#8fa3c0}
+
 .ap-map-canvas canvas{display:block;cursor:grab;touch-action:none}
 .ap-map-pick-label{position:absolute;transform:translateY(-50%);padding:1px 6px;border-radius:5px;background:rgba(12,18,30,.86);border:1px solid #3b6fb0;color:#ffd479;font-size:11.5px;pointer-events:none;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .ap-map-title{flex:1;color:#8fa3c0;font-size:12px}
@@ -1327,6 +1339,7 @@ export function page() {
     <div class="pactions">
       <button id="go" onclick="run()">查询</button>
       <button class="ghost" onclick="reset()">重置</button>
+      <a class="guide-fab" href="/astro-plan/guide" target="_blank" rel="noopener" title="打开网页版使用手册">手册</a>
     </div>
   </div>
   <div class="meta" id="stats"></div>

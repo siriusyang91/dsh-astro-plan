@@ -78,7 +78,7 @@ test('云函数运行时：产物存在、未过期、体积受控', () => {
 
 test('小程序工程：页面与组件文件齐全', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
-  assert.deepEqual(app.pages, ['pages/splash/index', 'pages/note/index', 'pages/search/index', 'pages/results/index', 'pages/map/index'])
+  assert.deepEqual(app.pages, ['pages/splash/index', 'pages/note/index', 'pages/search/index', 'pages/results/index', 'pages/map/index', 'pages/manual/index'])
   for (const page of app.pages) {
     for (const ext of ['js', 'wxml', 'json']) {
       assert.ok(existsSync(join(ROOT, 'miniprogram', `${page}.${ext}`)), `缺少 ${page}.${ext}`)
@@ -288,7 +288,7 @@ test('3D 天球：渲染模块可加载，云端 sim 接口可用', async () => 
 
 test('小程序：合规与交互修复都在位', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
-  assert.deepEqual(app.requiredPrivateInfos, ['getLocation'], '需要声明定位用途，否则提审被驳回')
+  assert.deepEqual(app.requiredPrivateInfos, ['getLocation', 'chooseLocation'], '需要声明定位与地点搜索用途')
 
   const results = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.js'), 'utf8')
   assert.ok(results.includes('pagination.totalPages'), '翻页要读 totalPages')
@@ -383,7 +383,7 @@ test('结果页：翻页优先用本地缓存', () => {
 
 test('app.json：定位权限声明齐全', () => {
   const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
-  assert.deepEqual(app.requiredPrivateInfos, ['getLocation'])
+  assert.deepEqual(app.requiredPrivateInfos, ['getLocation', 'chooseLocation'])
   assert.ok(app.permission && app.permission['scope.userLocation'] && app.permission['scope.userLocation'].desc)
   assert.ok(app.permission['scope.userLocation'].desc.length <= 30, 'desc 不能超过 30 字')
 })
@@ -770,7 +770,7 @@ test('小程序：轮播合并新闻、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.20'"), '包版本 1.1.20')
+  assert.ok(app.includes("miniVersion: '1.1.21'"), '包版本 1.1.21')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -798,4 +798,28 @@ test('小程序：推荐度明细去重且含总分', () => {
   assert.equal((wxml.match(/推荐度明细/g) || []).length, 1, '只保留一个推荐度明细')
   assert.ok(wxml.includes('总分 {{score}} 分'), '标题带总分')
   assert.ok(wxml.includes('grade-bar'), '仍是评分条版本')
+})
+
+test('小程序：使用手册页与入口', () => {
+  const app = JSON.parse(readFileSync(join(ROOT, 'miniprogram', 'app.json'), 'utf8'))
+  assert.ok(app.pages.includes('pages/manual/index'), '应注册手册页')
+  assert.ok(app.requiredPrivateInfos.includes('chooseLocation'), '地点搜索需要 chooseLocation 权限声明')
+  const search = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.wxml'), 'utf8')
+  assert.ok(search.includes('manual-fab') && search.includes('openManual'), '首页右下角应有帮助图标')
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
+  assert.ok(js.includes("'/pages/manual/index'"), '图标应跳转手册页')
+  const manual = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.js'), 'utf8')
+  for (const s of ['选拍摄日期', '选目的地与出发地', '选目标类型', '画面模拟', '地图选点与地点搜索', '常见问题']) {
+    assert.ok(manual.includes(s), '手册缺步骤：' + s)
+  }
+  assert.ok(manual.includes('最佳时段前后各扩展 6 个小时'), '时间轴说明')
+})
+
+test('小程序：地图页支持搜索任意地点', () => {
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.wxml'), 'utf8')
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'map', 'index.js'), 'utf8')
+  assert.ok(wxml.includes('onSearchPlace') && wxml.includes('搜索任意地点'), '地图页搜索入口')
+  assert.ok(js.includes('wx.chooseLocation'), '应调用微信地点搜索')
+  assert.ok(js.includes('extra.name ? extra.name'), '搜索结果应显示地点名')
+  assert.ok(js.includes('scale: 12'), '选中后应放大定位')
 })

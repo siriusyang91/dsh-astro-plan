@@ -34,6 +34,10 @@ Page({
     customLabel: '',
   },
 
+  openManual() {
+    wx.navigateTo({ url: '/pages/manual/index' })
+  },
+
   onLoad() {
     this.loadMeta()
   },

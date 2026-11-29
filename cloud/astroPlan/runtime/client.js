@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.20'
+    var PLUGIN_VERSION = '0.4.21'
 
     var React = require('react')
     var h = React.createElement
@@ -81,6 +81,15 @@ window.__ModuleLoader__.load({
       '.ap-map-bar{display:flex;gap:8px;align-items:center}',
       '.ap-map-bar button,.ap-map-read button{padding:4px 10px;border-radius:7px;border:1px solid #2b3a55;background:#16223a;color:#cfe0f7;cursor:pointer}',
       '.ap-map-canvas{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;background:#0b1220}',
+      '.ap-map-search{position:relative;display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(120,150,200,.18)}',
+      '.ap-map-q{flex:1;height:30px;padding:0 10px;border-radius:8px;border:1px solid rgba(120,150,200,.28);background:rgba(255,255,255,.06);color:#dfe7f5;font-size:12.5px}',
+      '.ap-map-qgo{height:30px;padding:0 14px;border-radius:8px;border:1px solid rgba(120,150,200,.35);background:rgba(47,102,201,.35);color:#dfe7f5;font-size:12.5px;cursor:pointer}',
+      '.ap-map-qlist{position:absolute;left:10px;right:10px;top:44px;max-height:220px;overflow:auto;background:#131a26;border:1px solid rgba(120,150,200,.3);border-radius:10px;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.45)}',
+      '.ap-map-qlist[hidden]{display:none}',
+      '.ap-map-qitem{padding:7px 10px;font-size:12.5px;color:#dfe7f5;cursor:pointer;border-bottom:1px solid rgba(120,150,200,.12)}',
+      '.ap-map-qitem:hover{background:rgba(88,140,220,.18)}',
+      '.ap-map-qitem small{color:#8fa3c0;margin-left:6px}',
+      '.ap-map-qempty{padding:9px 10px;font-size:12px;color:#8fa3c0}',
       '.ap-map-canvas canvas{display:block;cursor:grab;touch-action:none}',
       '.ap-map-pick-label{position:absolute;transform:translateY(-50%);padding:1px 6px;border-radius:5px;background:rgba(12,18,30,.86);border:1px solid #3b6fb0;color:#ffd479;font-size:11.5px;pointer-events:none;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}',
       '.ap-map-title{flex:1;color:#8fa3c0;font-size:12px}',
@@ -123,6 +132,8 @@ window.__ModuleLoader__.load({
       '.ap-hero{display:flex;align-items:baseline;gap:8px;padding:2px 2px 0}',
       '.ap-ver{font-size:11px;color:#8fa3c0;border:1px solid #2b3a55;border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}',
       '.ap-title{margin:0;font-size:16px;letter-spacing:.5px}',
+      '.ap-guide{margin-left:auto;color:#8fa3c0;font-size:12px;text-decoration:none;border:1px solid #2a3850;border-radius:8px;padding:4px 10px}',
+      '.ap-guide:hover{color:#dfe7f5;border-color:#3f6fb5}',
       '.ap-by{font-size:11px;opacity:.55}',
       '.ap-tablewrap{overflow-x:auto;border:1px solid var(--ap-line);border-radius:11px}',
       '.ap-reswrap{min-width:1040px}',
@@ -372,7 +383,7 @@ window.__ModuleLoader__.load({
           }
           return picked.name || '站点'
         }
-        return formatHemi(picked.lat, 'lat') + ', ' + formatHemi(picked.lon, 'lon')
+        return (picked.name ? picked.name + ' · ' : '') + formatHemi(picked.lat, 'lat') + ', ' + formatHemi(picked.lon, 'lon')
       }
 
       function mount(host, opts) {
@@ -398,6 +409,11 @@ window.__ModuleLoader__.load({
           '<div class="ap-map-bar">' +
             '<span class="ap-map-title">点击地图上的站点直接选中；拖动平移，滚轮缩放</span>' +
             '<button type="button" class="ap-map-close">关闭</button>' +
+          '</div>' +
+          '<div class="ap-map-search">' +
+            '<input class="ap-map-q" spellcheck="false" placeholder="搜索任意地点（如 冷湖、西湖）" />' +
+            '<button type="button" class="ap-map-qgo">搜索</button>' +
+            '<div class="ap-map-qlist" hidden></div>' +
           '</div>' +
           '<div class="ap-map-canvas"><canvas></canvas>' +
             '<div class="ap-map-attrib">© Esri, HERE, Garmin, USGS · 瓦片经本地代理</div>' +
@@ -743,6 +759,49 @@ window.__ModuleLoader__.load({
           state.picked = { kind: 'point', lat: lat, lon: lon }
           if (focusMap) { state.center.lat = lat; state.center.lon = lon }
           draw()
+        }
+        // —— 地点搜索（后端 /api/geocode：本地站点/省市 + Open-Meteo） ——
+        var qInput = root.querySelector('.ap-map-q')
+        var qBtn = root.querySelector('.ap-map-qgo')
+        var qList = root.querySelector('.ap-map-qlist')
+        function hideQList() { if (qList) { qList.hidden = true; qList.innerHTML = '' } }
+        function pickPlace(r) {
+          var lat = Number(r.lat)
+          var lon = Number(r.lon)
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
+          state.picked = { kind: 'point', lat: lat, lon: lon, name: r.name || '' }
+          state.center.lat = lat
+          state.center.lon = lon
+          state.z = 10
+          state.bortle = null
+          refreshBortle(lat, lon)
+          hideQList()
+          draw()
+        }
+        function runPlaceSearch() {
+          var q = (qInput.value || '').trim()
+          if (!q) return
+          qList.hidden = false
+          qList.innerHTML = '<div class="ap-map-qempty">搜索中…</div>'
+          fetch('/astro-plan/api/geocode?q=' + encodeURIComponent(q))
+            .then(function (r) { return r.json() })
+            .then(function (d) {
+              var results = (d && d.results) || []
+              if (!results.length) { qList.innerHTML = '<div class="ap-map-qempty">没有找到该地点，试试更通用的名称</div>'; return }
+              qList.innerHTML = results.slice(0, 12).map(function (r, idx) {
+                var sub = r.sub || (r.source === 'site' ? '站点' : '')
+                return '<div class="ap-map-qitem" data-idx="' + idx + '">' + r.name + (sub ? '<small>' + sub + '</small>' : '') + '</div>'
+              }).join('')
+              Array.prototype.forEach.call(qList.querySelectorAll('.ap-map-qitem'), function (el) {
+                el.addEventListener('click', function () { pickPlace(results[Number(el.getAttribute('data-idx'))]) })
+              })
+            })
+            .catch(function () { qList.innerHTML = '<div class="ap-map-qempty">地理编码暂不可用，可以改用坐标输入</div>' })
+        }
+        if (qBtn) qBtn.addEventListener('click', runPlaceSearch)
+        if (qInput) {
+          qInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') runPlaceSearch() })
+          qInput.addEventListener('input', function () { clearTimeout(qInput._t); qInput._t = setTimeout(runPlaceSearch, 300) })
         }
         var coordTimer = null
         function onCoordInput() {
@@ -2581,7 +2640,8 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'ap-wrap', 'data-ap-theme': theme },
         h('div', { className: 'ap-hero' },
           h('h2', { className: 'ap-title' }, '星野计划', h('span', { className: 'ap-ver' }, 'v' + PLUGIN_VERSION)),
-          h('span', { className: 'ap-by' }, 'by Sirius YANG')),
+          h('span', { className: 'ap-by' }, 'by Sirius YANG'),
+          h('a', { className: 'ap-guide', href: '/astro-plan/guide', target: '_blank', rel: 'noopener' }, '使用手册')),
         h('div', { className: 'ap-panel' },
           prow('拍摄日期', [
             field('开始日期', h('input', { key: 'd1', type: 'date', style: { width: '128px' }, value: form.d1, onChange: function (e) { patch({ d1: e.target.value }) } })),

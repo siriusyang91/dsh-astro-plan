@@ -723,7 +723,12 @@ test('小程序：加载页轮播、目前所在地默认、光圈文案', () =>
   assert.ok(tipsMod.KNOWLEDGE.length >= 12, '知识库至少 12 条')
   for (const k of tipsMod.KNOWLEDGE) assert.ok(k.text.length >= 30, '每条知识 ≥30 字：' + k.title)
   assert.ok(tipsMod.MINI_TIPS.length >= 12, '使用提示至少 12 条')
-  for (const t of tipsMod.MINI_TIPS) assert.ok(Array.from(t).length >= 20, '使用提示 ≥20 字：' + t.slice(0, 12))
+  for (const t of tipsMod.MINI_TIPS) assert.ok(Array.from(t.text).length >= 20, '使用提示 ≥20 字：' + t.title)
+  const titles = tipsMod.MINI_TIPS.map((t) => t.title)
+  assert.equal(new Set(titles).size, titles.length, '每条使用提示标题应互不相同')
+  for (const t of titles) assert.ok(t.trim().length > 0, '标题不能为空')
+  const redTip = tipsMod.MINI_TIPS.find((t) => t.title.includes('红色'))
+  assert.ok(redTip && /预设站点/.test(redTip.text) && /自定义/.test(redTip.text), '第 6 条应说明红色预设站点与自定义点')
   assert.ok(tips.includes("tag: '使用提示'"), '使用提示标签')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('class="loading">计划中') && wxml.includes('feed'), '加载页含单行状态与轮播')
@@ -772,7 +777,7 @@ test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.26'"), '包版本 1.1.26')
+  assert.ok(app.includes("miniVersion: '1.1.27'"), '包版本 1.1.27')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')

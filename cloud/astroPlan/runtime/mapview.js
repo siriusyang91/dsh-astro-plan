@@ -504,6 +504,7 @@ function describePick(picked, sites) {
             var sub = r.sub || (r.source === 'site' ? '站点' : '')
             return '<div class="ap-map-qitem" data-idx="' + idx + '">' + r.name + (sub ? '<small>' + sub + '</small>' : '') + '</div>'
           }).join('')
+          qList.innerHTML += '<div class="ap-map-qattr">地点数据 © OpenStreetMap contributors</div>'
           Array.prototype.forEach.call(qList.querySelectorAll('.ap-map-qitem'), function (el) {
             el.addEventListener('click', function () { pickPlace(results[Number(el.getAttribute('data-idx'))]) })
           })

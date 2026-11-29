@@ -1477,3 +1477,12 @@ test('日食遮挡：太阳单独绘制、月球暗盘覆盖', async () => {
   assert.ok(src.includes("if (isSolarEclipse) continue;"), 'bodies 里跳过太阳，避免重复')
   assert.ok(src.includes("ctx.fillStyle = '#05070c'"), '有月球不透明暗盘')
 })
+
+test('日食最终遮挡层：在全部天体之后、HUD 之前绘制', async () => {
+  const skyview = await import('../lib/skyview.js')
+  const src = skyview.RENDER_SRC
+  const sun = src.indexOf('if (isSolarEclipse && f.sunAA)')
+  const last = src.indexOf('最后再画一次不透明月面')
+  const hud = src.indexOf('if (!view.hideHud)')
+  assert.ok(sun > 0 && last > sun && hud > last, '太阳 → 最终月面 → HUD 的顺序')
+})

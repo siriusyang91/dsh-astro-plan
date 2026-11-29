@@ -1039,3 +1039,13 @@ test('半影月食不再生成目标', async () => {
   const r = await search({ eventType: 'lunarEclipse', dateStart: date, dateEnd: date, pageSize: 10 })
   assert.ok(!r.ok || !r.ranked.some((x) => /半影/.test(x.target.name)), '不应再返回半影月食')
 })
+
+test('月食长区间：按事件日期评估且不超时', async () => {
+  const t0 = Date.now()
+  const r = await search({ eventType: 'lunarEclipse', dateStart: '2028-01-01', dateEnd: '2029-12-31', pageSize: 20 })
+  const secs = (Date.now() - t0) / 1000
+  assert.ok(r.ok, r.message)
+  assert.ok(secs < 15, '两年月食耗时 ' + secs.toFixed(1) + 's，应 <15s')
+  const allowed = new Set(['2028-07-06', '2028-12-31', '2029-12-20'])
+  for (const x of r.ranked) assert.ok(allowed.has(x.date), '不应出现非事件夜结果：' + x.date)
+})

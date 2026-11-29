@@ -14,10 +14,11 @@
 |---|---|
 | 目标类型 | **16 类**，两级菜单：星野 6（银河/流星雨/彗星/星轨/黄道光/极光）· 日月 2 · 行星 4（单个行星/冲日/大距/合）· 深空 5（全部深空/星系/星云/星团/行星状星云） |
 | 站点库 | **305 个**，覆盖 **34 个省级行政区**、8 个地区，含海拔、波特尔指数、实测天际线 |
-| 时间跨度 | 单次最长 **365 天**（夜的定义：当日 15:00 至次日 09:00） |
+| 时间跨度 | 单次最长 **5 年**（夜的定义：当日 15:00 至次日 09:00） |
 | 波特尔 | 305 站点用策展值；地图自定义点用**城市光晕模型**（GeoNames 人口 + Walker 衰减）估算，市中心 B8–9、郊区递减 |
 | 地图选点 | 地形底图上点 305 个站点直接选中（显示地名、不关闭），也可输入经纬度（小数/角分秒）自动标点；选省份/地点时地区会自动补齐 |
 | 天气 | 未来 **7 天内**接入逐时预报，三源自动择优：**MET Norway → Open-Meteo → 7Timer**；取不到就降级为纯天文排序 |
+| 日月食 | 日食/月食单独类型：全食 > 环食 > 偏食；不列半影月食；地景不按方位扣分；长区间只评估事件当晚可见站点 |
 | 评分 | 五维加权：天象 0.4 · 天气 0.2 · 地景 0.2 · 光污染 0.1 · 月相 0.1，缺维度按参与权重归一 |
 | 画面模拟 | 立体投影 3D 天球、真实银河等值线、真实日月大小与月相、实测天际线、5°–180° 缩放、地平/赤道双坐标 |
 | 运行时依赖 | **零**（星历用 vendored astronomy-engine，星表/银河为构建期快照） |
@@ -29,6 +30,8 @@
 ```bash
 node tools/build-miniprogram.mjs   # 生成 cloud/astroPlan/runtime
 ```
+
+完整更新历史见 [docs/updates.md](docs/updates.md)。
 
 详见 [docs/miniprogram.md](docs/miniprogram.md)（需要你自己的小程序 AppID 与云开发环境 ID）。
 
@@ -45,7 +48,7 @@ https://raw.githubusercontent.com/SiriusYANG91/dsh-astro-plan/main/docs/market-i
 **2）npm**
 
 ```bash
-dsh plugin --profile desktop add dsh-astro-plan@0.4.19
+dsh plugin --profile desktop add dsh-astro-plan@0.4.20
 ```
 
 **3）本地目录（开发）**

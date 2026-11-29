@@ -94,3 +94,13 @@ test('介绍文本：中英都在 200 字符以内，且 package.json 与市场�
   assert.ok(readme.includes(pkg.description), 'README 首段应引用同一句介绍')
   assert.ok(readme.includes('docs/user-guide.md'), 'README 要链接到用户指南')
 })
+
+test('更新总览：分类齐全且包含最新版本', () => {
+  const file = join(ROOT, 'docs', 'updates.md')
+  assert.ok(existsSync(file), '缺 docs/updates.md')
+  const md = readFileSync(file, 'utf8')
+  assert.ok(md.includes('0.4.20'), '应包含最新 0.4.20')
+  for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 结果与详情', '## 4. 画面模拟', '## 5. 交互与小程序', '## 6. 工程与发布', '## 版本时间线']) {
+    assert.ok(md.includes(h), '缺章节 ' + h)
+  }
+})

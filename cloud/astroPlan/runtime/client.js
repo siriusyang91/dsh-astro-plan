@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.19'
+    var PLUGIN_VERSION = '0.4.20'
 
     var React = require('react')
     var h = React.createElement
@@ -1977,6 +1977,29 @@ window.__ModuleLoader__.load({
       paintGround(true);
 
       ctx.restore(); // 结束天空裁剪
+
+      // 日食：最后再画一次不透明月面，确保任何天体/标记/地景都不会盖住它
+      if (isSolarEclipse && f.moon && f.sunAA) {
+        var mAA2 = skyEqToAltAz(f.moon[0], f.moon[1], f.lst, sim.lat);
+        var qm2 = screen(skyVec(mAA2.alt, mAA2.az));
+        if (qm2) {
+          var mrF = Math.max(2.2 * S, (f.moon[3] || 0.52) * 0.5 * pxDeg) * 1.02;
+          ctx.save();
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = '#05070c';
+          ctx.beginPath(); ctx.arc(qm2.x, qm2.y, mrF, 0, Math.PI * 2); ctx.fill();
+          if (eclipseObsc >= 0.98) {
+            ctx.globalCompositeOperation = 'lighter';
+            var corona2 = ctx.createRadialGradient(qm2.x, qm2.y, mrF, qm2.x, qm2.y, mrF * 2.8);
+            corona2.addColorStop(0, 'rgba(255,246,220,.5)');
+            corona2.addColorStop(1, 'rgba(255,246,220,0)');
+            ctx.fillStyle = corona2;
+            ctx.beginPath(); ctx.arc(qm2.x, qm2.y, mrF * 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
 
       // 全屏时由小程序端自绘 HUD，渲染器可跳过这段
       if (!view.hideHud) {

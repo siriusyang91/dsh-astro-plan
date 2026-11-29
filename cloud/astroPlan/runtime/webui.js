@@ -75,9 +75,9 @@ h1 .ver{font-size:11px;color:var(--dim2);letter-spacing:0;margin-left:6px;border
 
 .guide-fab-old{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--row-line);color:var(--muted);font-size:12.5px;background:transparent;cursor:pointer}
 .guide-fab:hover{color:var(--text);border-color:var(--accent)}
-.guide-modal{position:fixed;inset:0;background:rgba(6,10,18,.72);display:flex;align-items:center;justify-content:center;z-index:80}
+.guide-modal{position:fixed;inset:0;background:rgba(6,10,18,.45);display:flex;align-items:center;justify-content:center;z-index:80}
 .guide-modal[hidden]{display:none}
-.guide-panel{width:min(1100px,94vw);height:min(90vh,980px);display:flex;flex-direction:column;background:#0b0f17;border:1px solid var(--row-line);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.guide-panel{width:min(880px,86vw);height:min(78vh,760px);display:flex;flex-direction:column;background:#0b0f17;border:1px solid var(--row-line);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 .guide-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--row-line);color:var(--text);font-size:13px}
 .guide-head button{padding:4px 12px;border-radius:7px;border:1px solid var(--row-line);background:transparent;color:var(--muted);cursor:pointer}
 .guide-panel iframe{flex:1;width:100%;border:0;background:#0b0f17}

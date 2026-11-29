@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.26'
+    var PLUGIN_VERSION = '0.4.27'
 
     var React = require('react')
     var h = React.createElement
@@ -132,7 +132,12 @@ window.__ModuleLoader__.load({
       '.ap-hero{display:flex;align-items:baseline;gap:8px;padding:2px 2px 0}',
       '.ap-ver{font-size:11px;color:#8fa3c0;border:1px solid #2b3a55;border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}',
       '.ap-title{margin:0;font-size:16px;letter-spacing:.5px}',
-      '.ap-guide{margin-left:auto;color:#8fa3c0;font-size:12px;border:1px solid #2a3850;border-radius:8px;padding:4px 10px;background:transparent;cursor:pointer}',
+      '.ap-guide{margin-left:12px;color:#8fa3c0;font-size:12px;border:1px solid #2a3850;border-radius:8px;padding:4px 10px;background:transparent;cursor:pointer}',
+      '.ap-guide-modal{position:fixed;inset:0;background:rgba(6,10,18,.45);display:flex;align-items:center;justify-content:center;z-index:90}',
+      '.ap-guide-panel{width:min(880px,86vw);height:min(78vh,760px);display:flex;flex-direction:column;background:#0b0f17;border:1px solid #2a3850;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}',
+      '.ap-guide-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #2a3850;color:#dfe7f5;font-size:13px}',
+      '.ap-guide-head button{padding:4px 12px;border-radius:7px;border:1px solid #2a3850;background:transparent;color:#8fa3c0;cursor:pointer}',
+      '.ap-guide-frame{flex:1;width:100%;border:0;background:#0b0f17}',
       '.ap-guide:hover{color:#dfe7f5;border-color:#3f6fb5}',
       '.ap-by{font-size:11px;opacity:.55}',
       '.ap-tablewrap{overflow-x:auto;border:1px solid var(--ap-line);border-radius:11px}',
@@ -2404,6 +2409,7 @@ window.__ModuleLoader__.load({
       var [pageInput, setPageInput] = React.useState('1')
       var [form, setForm] = React.useState(DEFAULT_FORM())
       var [theme, setTheme] = React.useState('dark')
+      var [guideOpen, setGuideOpen] = React.useState(false)
 
       function patch(p) { var next = Object.assign({}, form, p); setForm(next); return next }
 
@@ -2639,14 +2645,10 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'ap-wrap', 'data-ap-theme': theme },
         h('div', { className: 'ap-hero' },
-          h('h2', { className: 'ap-title' }, '星野计划', h('span', { className: 'ap-ver' }, 'v' + PLUGIN_VERSION)),
-          h('span', { className: 'ap-by' }, 'by Sirius YANG'),
-          h('button', { className: 'ap-guide', type: 'button', onClick: function () {
-            try {
-              var win = window.open('/astro-plan/guide', '_blank')
-              if (!win) window.location.href = '/astro-plan/guide'
-            } catch (e) { window.location.href = '/astro-plan/guide' }
-          } }, '使用手册')),
+          h('h2', { className: 'ap-title' }, '星野计划'),
+          h('span', { className: 'ap-by' }, '© Sirius YANG'),
+          h('span', { className: 'ap-ver' }, 'v' + PLUGIN_VERSION),
+          h('button', { className: 'ap-guide', type: 'button', onClick: function () { setGuideOpen(true) } }, '使用手册')),
         h('div', { className: 'ap-panel' },
           prow('拍摄日期', [
             field('开始日期', h('input', { key: 'd1', type: 'date', style: { width: '128px' }, value: form.d1, onChange: function (e) { patch({ d1: e.target.value }) } })),
@@ -2724,6 +2726,17 @@ window.__ModuleLoader__.load({
               h('span', null, '目标详情'),
               h('button', { type: 'button', onClick: function () { toggleRow(open) } }, '关闭')),
             h('div', { className: 'ap-note-host' }, noteBox(data.ranked[open], originLabel, meta && meta.sky, simFocus, function () { setSimFocus(function (v) { return !v }) }))))
+          : null,
+
+        guideOpen
+          ? h('div', {
+            className: 'ap-guide-modal',
+            onClick: function (e) { if (e.target === e.currentTarget) setGuideOpen(false) },
+          }, h('div', { className: 'ap-guide-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '使用手册' },
+            h('div', { className: 'ap-guide-head' },
+              h('span', null, '使用手册'),
+              h('button', { type: 'button', onClick: function () { setGuideOpen(false) } }, '关闭')),
+            h('iframe', { className: 'ap-guide-frame', src: '/astro-plan/guide', title: '星野计划用户手册' })))
           : null)
     }
 

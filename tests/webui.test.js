@@ -540,3 +540,10 @@ test('使用手册：页内浮层，不依赖新窗口', async () => {
   assert.ok(html.includes('openGuide()') && html.includes('closeGuide()'), '打开/关闭函数')
   assert.ok(html.includes('guide-head-btn') && html.includes('class="ghost guide-head-btn"'), '按钮应与地图选点同样式并位于页头')
 })
+
+test('手册浮窗尺寸：不是全屏', async () => {
+  const { page } = await import('../lib/webui.js')
+  const html = page()
+  assert.ok(html.includes('.guide-panel{width:min(880px,86vw);height:min(78vh,760px)'), '浮窗尺寸')
+  assert.ok(!html.includes('width:min(1100px,94vw)'), '不应再是全屏大面板')
+})

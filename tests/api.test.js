@@ -464,7 +464,8 @@ test('网页：使用手册页与入口', async () => {
   const { page } = await import('../lib/webui.js')
   assert.ok(page().includes('openGuide()') && page().includes('使用手册'), '查询面板应有手册按钮')
   const client = readFileSync(join(ROOT, 'lib', 'client.js'), 'utf8')
-  assert.ok(client.includes("window.open('/astro-plan/guide'") && client.includes("'使用手册'"), 'Tab 应有手册按钮')
+  assert.ok(client.includes("'使用手册'") && client.includes('setGuideOpen(true)'), 'Tab 应有手册按钮')
+  assert.ok(client.includes('ap-guide-modal') && client.includes("src: '/astro-plan/guide'"), 'Tab 手册应为浮窗')
 })
 
 test('云函数：geocode 动作可用（本地地点，离线）', async () => {

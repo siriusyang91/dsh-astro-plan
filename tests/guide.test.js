@@ -15,7 +15,7 @@ const facts = guideFacts()
 
 const SECTIONS = [
   '打开与第一次查询', '第一步：选拍摄日期', '第二步：选目的地与出发地', '第三步：选目标类型',
-  '点「开始计划」之后发生什么', '读结果列表', '展开便签', '画面模拟', '小程序版', '常见问题',
+  '点「开始计划」之后', '读结果列表', '展开便签', '画面模拟', '微信小程序版本', '常见问题',
 ]
 
 test('用户手册：10 个流程章节齐全且按顺序编号', () => {
@@ -84,7 +84,7 @@ test('更新总览：分类齐全且包含最新版本', () => {
   const file = join(ROOT, 'docs', 'updates.md')
   assert.ok(existsSync(file), '缺 docs/updates.md')
   const md = readFileSync(file, 'utf8')
-  assert.ok(md.includes('0.4.34'), '应包含最新 0.4.34')
+  assert.ok(md.includes('0.4.35'), '应包含最新 0.4.35')
   for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 地点搜索', '## 4. 结果与详情', '## 5. 画面模拟', '## 6. 小程序与交互', '## 7. 工程与发布', '## 版本时间线']) {
     assert.ok(md.includes(h), '缺章节 ' + h)
   }

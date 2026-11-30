@@ -777,7 +777,7 @@ test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.30'"), '包版本 1.1.30')
+  assert.ok(app.includes("miniVersion: '1.1.31'"), '包版本 1.1.31')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -874,4 +874,12 @@ test('小程序：加载页显示查询参数并放大状态字', () => {
   assert.ok(js.includes('fillParams'), '参数计算')
   assert.match(css, /\.loading-params \{[^}]*font-size: 22rpx/u, '参数小字')
   assert.match(css, /\.loading \{[^}]*font-size: 42rpx/u, '状态字更大')
+})
+
+test('小程序手册：小字前缀、副标题与红色站点文案', () => {
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.wxml'), 'utf8')
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.js'), 'utf8')
+  assert.ok(wxml.includes('· {{s}}'), '小字带点前缀')
+  assert.ok(wxml.includes('从零开始规划一次星空拍摄'), '副标题')
+  assert.ok(js.includes('红色标记是预设的站点，可直接点击选择'), '红色站点说明')
 })

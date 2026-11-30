@@ -1,7 +1,7 @@
 <scroll-view class="manual" scroll-y>
   <view class="hero">
     <view class="hero-title">{{title}}</view>
-    <view class="hero-sub">按真实使用流程编写：从打开到拿到一张可执行的拍摄计划</view>
+    <view class="hero-sub">从零开始规划一次星空拍摄</view>
   </view>
 
   <view wx:for="{{sections}}" wx:key="title" class="sec">
@@ -10,7 +10,7 @@
       <text class="sec-title">{{item.title}}</text>
     </view>
     <view wx:for="{{item.paras}}" wx:for-item="p" wx:key="*this" class="para">{{p}}</view>
-    <view wx:for="{{item.small}}" wx:for-item="s" wx:key="*this" class="small">{{s}}</view>
+    <view wx:for="{{item.small}}" wx:for-item="s" wx:key="*this" class="small">· {{s}}</view>
     <view wx:if="{{item.points.length}}" class="points">
       <view wx:for="{{item.points}}" wx:for-item="pt" wx:key="*this" class="point">· {{pt}}</view>
     </view>

@@ -570,3 +570,9 @@ test('网页 Tab：自定义地点写入目标地点下拉', () => {
   assert.ok(src.includes("value: '__custom__', label: customLabel"), '自定义选项')
   assert.ok(src.includes("sel('目标地点', customPoint ? '__custom__' : form.site"), '选中自定义项')
 })
+
+test('网页 Tab：固定深色，不跟随宿主主题', () => {
+  const src = readFileSync(join(ROOT, 'lib', 'client.js'), 'utf8')
+  assert.ok(src.includes("setTheme('dark')"), '固定 dark')
+  assert.ok(!src.includes('new MutationObserver(sync)'), '不再监听宿主主题')
+})

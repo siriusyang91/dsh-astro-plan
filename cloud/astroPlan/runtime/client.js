@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.34'
+    var PLUGIN_VERSION = '0.4.35'
 
     var React = require('react')
     var h = React.createElement
@@ -2467,31 +2467,8 @@ window.__ModuleLoader__.load({
         })
       }
 
-      // 跟随宿主外观：采样实际背景色判断深/浅，宿主切换主题时自动重算
-      React.useEffect(function () {
-        if (typeof document === 'undefined') return undefined
-        function sync() { setTheme(detectTheme()) }
-        sync()
-        var observer = null
-        if (typeof MutationObserver !== 'undefined') {
-          observer = new MutationObserver(sync)
-          observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] })
-          if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] })
-        }
-        var mq = null
-        if (window.matchMedia) {
-          mq = window.matchMedia('(prefers-color-scheme: light)')
-          if (mq.addEventListener) mq.addEventListener('change', sync)
-          else if (mq.addListener) mq.addListener(sync)
-        }
-        return function () {
-          if (observer) observer.disconnect()
-          if (mq) {
-            if (mq.removeEventListener) mq.removeEventListener('change', sync)
-            else if (mq.removeListener) mq.removeListener(sync)
-          }
-        }
-      }, [])
+      // 固定深色：不跟随宿主主题，避免浅色模式下对比度不足
+      React.useEffect(function () { setTheme('dark') }, [])
 
       React.useEffect(function () {
         fetch('/astro-plan/api/meta').then(function (r) { return r.json() }).then(function (m) {

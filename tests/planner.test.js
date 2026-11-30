@@ -1049,3 +1049,12 @@ test('月食长区间：按事件日期评估且不超时', async () => {
   const allowed = new Set(['2028-07-06', '2028-12-31', '2029-12-20'])
   for (const x of r.ranked) assert.ok(allowed.has(x.date), '不应出现非事件夜结果：' + x.date)
 })
+
+test('日食：全食优先于偏食排序', async () => {
+  const r = await search({ eventType: 'solarEclipse', dateStart: '2035-09-01', dateEnd: '2035-09-03', pageSize: 60 })
+  assert.ok(r.ok, r.message)
+  const firstPartial = r.ranked.findIndex((x) => /日偏食/.test(x.target.name))
+  const totalIdx = r.ranked.map((x, i) => (/日全食/.test(x.target.name) ? i : -1)).filter((i) => i >= 0)
+  assert.ok(totalIdx.length > 0, '应有日全食')
+  if (firstPartial >= 0) assert.ok(Math.max(...totalIdx) < firstPartial, '日全食应排在日偏食之前')
+})

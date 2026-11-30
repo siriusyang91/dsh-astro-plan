@@ -47,9 +47,9 @@
   margin-bottom: 10rpx;
 }
 .small {
-  font-size: 22rpx;
-  line-height: 1.7;
-  color: var(--muted, #8fa0b8);
+  font-size: 25rpx;
+  line-height: 1.8;
+  color: var(--muted, #a9b8cd);
   margin-top: 6rpx;
 }
 .points {

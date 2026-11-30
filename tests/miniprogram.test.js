@@ -777,7 +777,7 @@ test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.31'"), '包版本 1.1.31')
+  assert.ok(app.includes("miniVersion: '1.1.32'"), '包版本 1.1.32')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')

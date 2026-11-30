@@ -84,7 +84,7 @@ test('更新总览：分类齐全且包含最新版本', () => {
   const file = join(ROOT, 'docs', 'updates.md')
   assert.ok(existsSync(file), '缺 docs/updates.md')
   const md = readFileSync(file, 'utf8')
-  assert.ok(md.includes('0.4.35'), '应包含最新 0.4.35')
+  assert.ok(md.includes('0.4.36'), '应包含最新 0.4.36')
   for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 地点搜索', '## 4. 结果与详情', '## 5. 画面模拟', '## 6. 小程序与交互', '## 7. 工程与发布', '## 版本时间线']) {
     assert.ok(md.includes(h), '缺章节 ' + h)
   }

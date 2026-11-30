@@ -22,7 +22,7 @@ import { hotEvents, hotWeekKey } from './hot.js'
 import * as minorbodies from './minorbodies.js'
 import * as terrain from './terrain.js'
 import { newsForWeek } from './news.js'
-import { nightWeather, dayWeather, weatherAvailable, weatherCoverage, primeWeather, resetWeatherBreaker, weatherSourceName, weatherConsensus } from './weather.js'
+import { nightWeather, dayWeather, weatherAvailable, weatherCoverage, primeWeather, resetWeatherBreaker, weatherSourceName, weatherConsensus, weatherBeyond7 } from './weather.js'
 
 export const EVENT_TYPES = [
   'any', 'meteor', 'comet', 'solarEclipse', 'lunarEclipse', 'planet', 'opposition', 'elongation', 'conjunction',
@@ -1452,6 +1452,9 @@ export async function search(raw = {}) {
   if (contexts.length === 0) {
     return { ok: false, error: 'no_night', message: '所选日期内没有可用的天文暗夜', notes, query: opts }
   }
+  if (dates.some((d) => weatherBeyond7(d, now))) {
+    notes.push('超过 7 天的天气预报准确度有限，仅供参考')
+  }
   if (contexts.length > 6000) {
     notes.push(`本次评估 ${sites.length} 站 × ${dates.length} 夜（${contexts.length} 个站夜），结果生成可能需要数秒`)
   }
@@ -1794,11 +1797,22 @@ function instantNightMatches(iso, dateStr) {
  * 天象（含食分与全食/偏食分层）0.4 + 天气 0.2 + 地景 0.2 排序。
  * 光污染与月相对日食没有意义，已从评分中剔除。
  */
+const SOLAR_CIRC_CACHE = new Map()
 async function searchSolarEclipsePath(opts, sites, eventTargets, notes, now) {
   const candidates = []
   for (const target of eventTargets) {
     for (const site of sites) {
-      const circ = events.localSolarCircumstances(site, target.event)
+      // 先用「全局食甚时太阳高度」做廉价预筛，避免对全站做昂贵的本地食相搜索
+      try {
+        const peakAlt = astro.bodyAltAz('Sun', astro.makeTime(new Date(target.event.peakUtc)), site).alt
+        if (peakAlt < -5) continue
+      } catch { /* 忽略单站失败 */ }
+      const cacheKey = site.id + '|' + target.event.id
+      let circ = SOLAR_CIRC_CACHE.get(cacheKey)
+      if (!circ) {
+        circ = events.localSolarCircumstances(site, target.event)
+        SOLAR_CIRC_CACHE.set(cacheKey, circ)
+      }
       if (!circ.visible || circ.altPeak < 3) continue
       const date = astro.localDateString(circ.peak)
       if (date < opts.dateStart || date > opts.dateEnd) continue
@@ -1838,7 +1852,7 @@ async function searchSolarEclipsePath(opts, sites, eventTargets, notes, now) {
   for (const it of candidates) {
     const w = wmap.get(`${it.site.id}|${it.date}`) ?? { status: 'out_of_range', score: null }
     // 同上：只有该日期本来就能取到天气预报时才要求站点有天气
-    if (weatherAvailable(it.date, now) && (w.score === null || w.score === undefined)) continue
+    if (weatherAvailable(it.date, now) && !weatherBeyond7(it.date, now) && (w.score === null || w.score === undefined)) continue
     const obsc = Math.max(0, Math.min(1, it.circ.obscuration ?? 0))
     const altScore = clamp((it.circ.altPeak - 3) / 40, 0, 1) * 100
     const peakPos = astro.bodyAltAz('Sun', astro.makeTime(it.circ.peak), it.site)
@@ -1856,6 +1870,7 @@ async function searchSolarEclipsePath(opts, sites, eventTargets, notes, now) {
     const entry = {
       site: it.site,
       target: it.target,
+      kind: it.circ.kind,
       label,
       date: it.date,
       nc: { moonIllum: illum, moonPhase: astro.moonPhaseName(illum, true) },
@@ -1887,7 +1902,11 @@ async function searchSolarEclipsePath(opts, sites, eventTargets, notes, now) {
     }
   }
 
-  items.sort((a, b) => b.score - a.score)
+  const tier = (x) => (x.kind === 'total' ? 2 : x.kind === 'annular' ? 1 : 0)
+  items.sort((a, b) => tier(b) - tier(a) || b.score - a.score)
+  if (candidates.some((x) => weatherBeyond7(x.date, now))) {
+    notes.push('超过 7 天的天气预报准确度有限，仅供参考')
+  }
   const page = paginate(items, opts)
   if (page.capped) notes.push(`结果超过 ${page.totalPages * opts.pageSize} 条，仅显示前 ${page.totalPages} 页`)
   const top = page.items.map((item) => shapeRanked(item, item._rank, opts))
@@ -1966,7 +1985,8 @@ function shapeRanked(item, rank, opts) {
         ? `无月（照度 ${nc.moonIllum.toFixed(1)}%）`
         : `月照度 ${nc.moonIllum.toFixed(1)}%（${nc.moonPhase}）`),
     weather: item.weather.status === 'ok'
-      ? `云 ${item.weather.cloudMean}%，降水 ${item.weather.precipMax}%，最低温 ${item.weather.tMin}℃，风 ${item.weather.windMax} km/h`
+      ? (`云 ${item.weather.cloudMean}%，降水 ${item.weather.precipMax}%，最低温 ${item.weather.tMin}℃，风 ${item.weather.windMax} km/h`
+        + (item.weather.beyond7 ? '；超过 7 天的天气预报准确度有限，仅供参考' : ''))
       : (item.weather.status === 'out_of_range' ? '超出 7 天天气范围，仅按天文条件评估' : '天气数据不可用'),
     foreground: ignored.includes('foreground')
       ? `行星/深空以目标主体为主，地景不参与评分${item.fg.name ? `（机位地景：${item.fg.name}）` : ''}`

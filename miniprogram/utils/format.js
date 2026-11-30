@@ -37,7 +37,7 @@ function exposureText(params) {
 function weatherText(weather) {
   if (!weather) return '—'
   if (weather.status === 'ok') {
-    return `云 ${weather.cloudMean}% · 降水 ${weather.precipMax}% · 最低 ${weather.tMin}℃`
+    return `云 ${weather.cloudMean}% · 降水 ${weather.precipMax}% · 最低 ${weather.tMin}℃` + (weather.beyond7 ? ' · 超 7 天仅供参考' : '')
   }
   if (weather.status === 'out_of_range') return '超出 7 天预报范围，仅按天文条件评估'
   if (weather.status === 'unavailable') return '天气数据暂不可用，按天文条件排序'

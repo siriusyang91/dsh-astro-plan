@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     var exports = module.exports
 
     // 插件版本（发布时由 tools/release-core.mjs 的 syncVersionFile 同步）
-    var PLUGIN_VERSION = '0.4.36'
+    var PLUGIN_VERSION = '0.4.37'
 
     var React = require('react')
     var h = React.createElement
@@ -2616,7 +2616,7 @@ window.__ModuleLoader__.load({
       var typeOpts = meta.eventTypes.map(function (t) { return { value: t.id, label: t.label } })
       var regionOpts = [{ value: '', label: '全部地区' }].concat(meta.regions.map(function (r) { return { value: r, label: r } }))
       var provinceOpts = [{ value: '', label: '全部省份' }].concat(provinces.map(function (p) { return { value: p.name, label: p.name } }))
-      var siteOpts = [{ value: '', label: '全部地点' }, { value: '__here__', label: '目前所在地' }].concat(sites.map(function (s) { return { value: s.id, label: s.name + '（波特尔 ' + s.bortle + '）' } }))
+      var siteOpts = [{ value: '__here__', label: '目前所在地' }, { value: '', label: '全部推荐地点' }].concat(sites.map(function (s) { return { value: s.id, label: s.name + '（波特尔 ' + s.bortle + '）' } }))
       var customLabel = customPoint
         ? ((customPoint.name || '自定义点') + '（' + Number(customPoint.lat).toFixed(3) + ', ' + Number(customPoint.lon).toFixed(3) + '）')
         : ''
@@ -2668,7 +2668,7 @@ window.__ModuleLoader__.load({
           + meta.stats.total + ' 个 · 覆盖 ' + meta.stats.provinces + ' 个省级行政区 · 出发地点：'
           + originLabel + (origin ? '（' + origin.lat.toFixed(2) + ', ' + origin.lon.toFixed(2) + '）' : '')
           + (originNote ? ' · ' + originNote : '')
-          + ' · 彗星 ' + meta.comets.count + ' 颗（视星等 ≤ ' + meta.comets.maxMag + ' 才推荐）'),
+          ),
         err ? h('div', { className: 'ap-err' }, err) : null,
 
         // 表格上方只留两行小字：第 1 行是上面的站点/出发地提示，第 2 行是统计 + 点击提示 + 备注

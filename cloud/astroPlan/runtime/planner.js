@@ -915,7 +915,7 @@ function eclipseBaseScore(kind, obsc) {
   const o = clamp(obsc, 0, 1)
   if (kind === 'total') return 90 + 10 * o
   if (kind === 'annular') return 78 + 10 * o
-  return 40 + 35 * o
+  return 30 + 30 * o
 }
 
 /**
@@ -1902,8 +1902,7 @@ async function searchSolarEclipsePath(opts, sites, eventTargets, notes, now) {
     }
   }
 
-  const tier = (x) => (x.kind === 'total' ? 2 : x.kind === 'annular' ? 1 : 0)
-  items.sort((a, b) => tier(b) - tier(a) || b.score - a.score)
+  items.sort((a, b) => b.score - a.score)
   if (candidates.some((x) => weatherBeyond7(x.date, now))) {
     notes.push('超过 7 天的天气预报准确度有限，仅供参考')
   }

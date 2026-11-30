@@ -421,7 +421,7 @@ async function bootInner(){
   // 第一行小字：数据库更新时间（彗星库每周首次启动自动重建）+ 站点/天气/彗星概况
   var dbUpdated = (m.database && m.database.updatedAtText) || '—';
   state.baseHint = '数据库 '+dbUpdated+' 更新 · 站点库 '+m.stats.total+' 个 · 覆盖 '+m.stats.provinces+' 个省级行政区 · 天气 '+m.weather.from+' ~ '+m.weather.to
-    + ' · 彗星 '+m.comets.count+' 颗（视星等 ≤ '+m.comets.maxMag+' 才推荐）';
+    ;
   el('hint').textContent = state.baseHint;
   bindNoteModal();
   // 启动不解析出发地：定位放到用户显式选择时（对齐小程序 onLoad）
@@ -456,8 +456,8 @@ function customSiteText(){
 function fillSites(){
   var region = el('region').value, province = el('province').value;
   var sel = el('site'); sel.innerHTML = '';
-  var all = document.createElement('option'); all.value=''; all.textContent='全部具体地点'; sel.appendChild(all);
   var here = document.createElement('option'); here.value='__here__'; here.textContent='目前所在地'; sel.appendChild(here);
+  var all = document.createElement('option'); all.value=''; all.textContent='全部推荐地点'; sel.appendChild(all);
   var list = state.meta.sites.filter(function(s){
     if(region && s.region!==region) return false;
     if(province && s.province!==province) return false;

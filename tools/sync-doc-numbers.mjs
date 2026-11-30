@@ -22,7 +22,7 @@ for (const rel of files) {
   const file = join(ROOT, rel)
   let s = readFileSync(file, 'utf8')
   s = s.replace(/全国 \d+ 站/g, `全国 ${sites} 站`)
-  s = s.replace(/站点库 \*\*\d+ 个\*\*/g, `站点库 **${sites} 个**`)
+  s = s.replace(/(站点库|推荐地点库) \*\*\d+ 个\*\*/g, `推荐地点库 **${sites} 个**`)
   s = s.replace(/站点库 \d+ 个/g, `站点库 ${sites} 个`)
   s = s.replace(/\*\*\d+ 个\*\*，覆盖 \*\*34 个省级行政区\*\*/g, `**${sites} 个**，覆盖 **34 个省级行政区**`)
   s = s.replace(/\d+ 站点/g, `${sites} 站点`)

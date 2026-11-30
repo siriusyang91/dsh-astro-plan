@@ -576,3 +576,10 @@ test('网页 Tab：固定深色，不跟随宿主主题', () => {
   assert.ok(src.includes("setTheme('dark')"), '固定 dark')
   assert.ok(!src.includes('new MutationObserver(sync)'), '不再监听宿主主题')
 })
+
+test('网页：页头不再显示彗星推荐说明', () => {
+  const tab = readFileSync(join(ROOT, 'lib', 'client.js'), 'utf8')
+  const page = readFileSync(join(ROOT, 'lib', 'webui.js'), 'utf8')
+  assert.ok(!tab.includes('视星等 ≤'), 'Tab 不应有彗星小字')
+  assert.ok(!page.includes('才推荐）'), '独立页不应有彗星小字')
+})

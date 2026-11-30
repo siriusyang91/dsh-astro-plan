@@ -16,7 +16,7 @@
     </view>
 
     <!-- 1. 拍摄日期 -->
-    <view class="card card-date">
+    <view class="card card-date" bindlongpress="resetDates">
       <view class="card-title">拍摄日期</view>
       <view class="grid2">
         <view>
@@ -35,7 +35,7 @@
     </view>
 
     <!-- 2. 目的地及出发地 -->
-    <view class="card card-place">
+    <view class="card card-place" bindlongpress="resetPlace">
       <view class="card-title">目的地及出发地</view>
 
       <view class="frow">
@@ -72,7 +72,7 @@
     </view>
 
     <!-- 3. 拍摄目标 -->
-    <view class="card card-target">
+    <view class="card card-target" bindlongpress="resetTarget">
       <view class="card-title">拍摄目标</view>
 
       <view class="frow target">

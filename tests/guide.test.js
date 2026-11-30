@@ -84,7 +84,7 @@ test('更新总览：分类齐全且包含最新版本', () => {
   const file = join(ROOT, 'docs', 'updates.md')
   assert.ok(existsSync(file), '缺 docs/updates.md')
   const md = readFileSync(file, 'utf8')
-  assert.ok(md.includes('0.4.36'), '应包含最新 0.4.36')
+  assert.ok(md.includes('0.4.37'), '应包含最新 0.4.37')
   for (const h of ['## 1. 数据与星表', '## 2. 检索与评分', '## 3. 地点搜索', '## 4. 结果与详情', '## 5. 画面模拟', '## 6. 小程序与交互', '## 7. 工程与发布', '## 版本时间线']) {
     assert.ok(md.includes(h), '缺章节 ' + h)
   }
@@ -110,4 +110,11 @@ test('更新总览：版本时间线完整且无重复', () => {
   const rows = [...md.matchAll(/^\| (\d+\.\d+\.\d+) \|/gmu)].map((m) => m[1])
   assert.equal(new Set(rows).size, rows.length, '版本时间线有重复版本号')
   assert.ok(rows.length >= 50, '版本行数不足：' + rows.length)
+})
+
+test('文档：数量措辞统一为推荐地点', () => {
+  for (const f of ['README.md', 'docs/user-guide.md', 'docs/miniprogram.md']) {
+    const s = readFileSync(join(ROOT, f), 'utf8')
+    assert.ok(!/305 个站点|305 站|站点库 \*\*305/.test(s), f + ' 仍有旧站点措辞')
+  }
 })

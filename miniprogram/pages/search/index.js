@@ -4,7 +4,7 @@ const { today } = require('../../utils/format')
 const HERE = '@here'
 
 function siteOptions(list) {
-  return [{ id: '', label: '全部具体地点' }, { id: '__here__', label: '目前所在地' }].concat(list || [])
+  return [{ id: '__here__', label: '目前所在地' }, { id: '', label: '全部推荐地点' }].concat(list || [])
 }
 
 /** 自定义点：名称 + 经纬度 */
@@ -29,7 +29,7 @@ Page({
     provinces: [{ name: '', label: '全部省份' }],
     provinceIndex: 0,
     sites: siteOptions([]),
-    siteIndex: 1,
+    siteIndex: 0,
     d1: today(0),
     d2: today(6),
     minAlt: 0,
@@ -120,7 +120,7 @@ Page({
           origins,
         })
         this.applyRegion(0, true)
-        this.setData({ siteIndex: 1 })
+        this.setData({ siteIndex: 0 })
       })
       .catch((error) => this.setData({ loading: false, error: error.message }))
   },
@@ -303,6 +303,34 @@ Page({
         },
       })
     })
+  },
+
+  /** 长按日期卡：恢复默认日期 */
+  resetDates() {
+    this.setData({ d1: today(0), d2: today(6) })
+    wx.showToast({ title: '日期已恢复默认', icon: 'none' })
+  },
+
+  /** 长按目的地卡：目的地与出发地恢复默认 */
+  resetPlace() {
+    const app = getApp()
+    app.globalData.pickedPoint = null
+    this.setData({ custom: null, customLabel: '', originIndex: 1, originLabel: '目前所在地' })
+    this.applyRegion(0)
+    wx.showToast({ title: '目的地已恢复默认', icon: 'none' })
+  },
+
+  /** 长按目标卡：目标类型/高度角/波特尔恢复默认 */
+  resetTarget() {
+    this.setData({
+      eventType: 'any',
+      targetLabel: '不限',
+      targetIndex: [0, 0],
+      targetColumns: [this.data.targetGroups.map((g) => g.label), this.data.targetGroups[0].types.map((t) => t.label)],
+      minAlt: 0,
+      bortle: 6,
+    })
+    wx.showToast({ title: '目标已恢复默认', icon: 'none' })
   },
 
   onReset() {

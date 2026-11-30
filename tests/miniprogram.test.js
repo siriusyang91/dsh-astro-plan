@@ -690,8 +690,11 @@ test('列表：前三名奖牌 + 目前所在地 + 包版本移除', () => {
 test('目标地点：目前所在地在四处列表都保留', () => {
   const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
   assert.match(js, /function siteOptions\(list\)/u, '应有统一的站点列表构造函数')
-  const literal = (js.match(/label: '全部具体地点'/g) || []).length
+  const literal = (js.match(/label: '全部推荐地点'/g) || []).length
   assert.equal(literal, 1, '只有 siteOptions 里应有该选项')
+  const idxHere = js.indexOf("label: '目前所在地'")
+  const idxAll = js.indexOf("label: '全部推荐地点'")
+  assert.ok(idxHere >= 0 && idxHere < idxAll, '目前所在地应排在全部推荐地点之前')
   assert.ok(js.includes("label: '目前所在地'"), '含目前所在地')
   assert.ok(js.includes('siteOptions(sites)') && js.includes('siteOptions([])'), '各处都用 helper')
 
@@ -740,7 +743,7 @@ test('小程序：加载页轮播、目前所在地默认、光圈文案', () =>
   assert.ok(js.includes('setInterval(() => this.nextFeed(), 10000)'), '10 秒切换')
   assert.ok(js.includes('clearInterval(this.feedTimer)'), '离开清理定时器')
   const search = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
-  assert.ok(search.includes('siteIndex: 1'), '默认目前所在地')
+  assert.ok(search.includes('siteIndex: 0'), '默认目前所在地（列表第 1 项）')
   assert.ok(search.includes('applyRegion(0, true)'), '保持选中项')
 })
 
@@ -777,7 +780,7 @@ test('小程序：轮播合并使用提示、HUD 两列左对齐', () => {
 
 test('小程序：加载页固定位置与字号', () => {
   const app = readFileSync(join(ROOT, 'miniprogram', 'app.js'), 'utf8')
-  assert.ok(app.includes("miniVersion: '1.1.32'"), '包版本 1.1.32')
+  assert.ok(app.includes("miniVersion: '1.1.33'"), '包版本 1.1.33')
   const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxml'), 'utf8')
   assert.ok(wxml.includes('loading-wrap'), '加载块容器')
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'results', 'index.wxss'), 'utf8')
@@ -862,7 +865,7 @@ test('小程序手册：打开小节的小字与数据规模', () => {
   const css = readFileSync(join(ROOT, 'miniprogram', 'pages', 'manual', 'index.wxss'), 'utf8')
   assert.ok(!js.includes('右上角显示当前版本号'), '删除版本号说明')
   assert.ok(js.includes('如果你是第一次使用这个小程序，不用把所有条件都改一遍'), '首次使用句子')
-  assert.ok(js.includes('305 个站点、282 个目标'), '数据规模说明')
+  assert.ok(js.includes('305 个推荐地点、282 个目标'), '数据规模说明')
   assert.ok(wxml.includes('item.small') && css.includes('.small {'), '小字渲染')
 })
 
@@ -882,4 +885,14 @@ test('小程序手册：小字前缀、副标题与红色站点文案', () => {
   assert.ok(wxml.includes('· {{s}}'), '小字带点前缀')
   assert.ok(wxml.includes('从零开始规划一次星空拍摄'), '副标题')
   assert.ok(js.includes('红色标记是预设的站点，可直接点击选择'), '红色站点说明')
+})
+
+test('小程序：长按三个卡片恢复默认', () => {
+  const wxml = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.wxml'), 'utf8')
+  const js = readFileSync(join(ROOT, 'miniprogram', 'pages', 'search', 'index.js'), 'utf8')
+  for (const h of ['resetDates', 'resetPlace', 'resetTarget']) {
+    assert.ok(wxml.includes('bindlongpress="' + h + '"'), '绑定 ' + h)
+    assert.ok(js.includes(h + '()'), '实现 ' + h)
+  }
+  assert.ok(js.includes("wx.showToast({ title: '日期已恢复默认'"), '日期提示')
 })
